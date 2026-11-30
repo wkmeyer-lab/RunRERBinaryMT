@@ -68,6 +68,8 @@ source("Src/Reu/StandardizedStartupCode.R") #This runs the standardized code blo
   #Load from args 
   source("Src/Reu/ArgumentImport.R")
   
+  geneSets = geneSets[-which(geneSets %in% validGeneArguments)]
+  
 }
 
 # ---- Make required adjustments to run on alternates properly ---- 
@@ -76,7 +78,7 @@ alternateSets = readRDS(paste0("Output/",filePrefix,"/", filePrefix, "AlternateP
 
 mainOutputFolderName = outputFolderName
 primaryFilePrefix = filePrefix
-outputFolderName = paste0(outputFolderName, "Alternates/")
+outputFolderName = paste0(mainOutputFolderName, "Alternates/")
 
 
 
@@ -86,11 +88,11 @@ if(!alternatesSpecified){
   usedAlternates = 1:length(alternateSets)
 }
 
-for(i in usedAlternates){
-  currentSet = alternateSets[[i]]
-  alternateFilePrefix = paste0("/Alternates/Alternate", i)
-  filePrefix = paste0("Alternate", i, primaryFilePrefix)
-
+for(alternateIndex in usedAlternates){
+  currentSet = alternateSets[[alternateIndex]]
+  alternateFilePrefix = paste0("/Alternates/Alternate", alternateIndex)
+  filePrefix = paste0("Alternate", alternateIndex, primaryFilePrefix)
+  outputFolderName = paste0(mainOutputFolderName, "Alternates/")
 
   
   alreadyBlockingArgImports = exists("NoArgUpdate")

@@ -198,13 +198,11 @@ if(usingGo){
       GOResults = GOResults[-missingGoResults]  
     }
     
-    if(max(sapply(GOResults, nrow)) ==0){
+    for(i in which((sapply(GOResults, nrow)) ==0)){
       message("This gene set produced no results, and therefore has no output rows.")
       message("To prevent errors elsewhere, a dummy row has been added.")
       dummyrow = c(NA, NA, NA, NA, "This Geneset produced no enrichment results. This file is only present to avoid errors in other scripts. Try using a larger geneset.", NA)
-      for(i in 1:length(GOResults)){
         GOResults[[i]][1,] = dummyrow
-      }
     }
     
     GoCombinedResults = NA

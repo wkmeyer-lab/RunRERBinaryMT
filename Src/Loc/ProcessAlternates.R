@@ -56,7 +56,7 @@ source("Src/Reu/StandardizedStartupCode.R") #This runs the standardized code blo
   usedAlternates = NULL
   alternatesSpecified = F
   toMerge = NULL
-  mergeValue = NULL
+  #mergeValue = NULL #This has been set to only load if the toMerge argument has a value. 
   runMerge= F
   
   
@@ -100,6 +100,7 @@ for(i in usedAlternates){
   correlationFileNameValue = paste(outputFolderName, filePrefix, "CorrelationFile", sep= "")
   phenotypeVectorFilenameValue = paste(outputFolderName, filePrefix, "CategoricalPhenotypeVector.rds",sep="") #select the phenotype vector based on prefix
   pairwiseCorrelationFileNameValue = paste(outputFolderName, filePrefix, "PairwiseCorrelationFile", sep= "")
+  correlationsOverallFilenameValue = paste(outputFolderName,"Overall/", filePrefix, "OverallCorrelationFile.rds", sep= "")
   
   # --- ensure that the species filter and the alternate set match 
   alternateInFilter = all(currentSet %in% speciesFilter)

@@ -625,7 +625,7 @@ readArg(Index, OutputVariable, successCode, failureCode, onlyIfUsed = T)
 Index = 't'
 OutputVariable = "mergeValue"
 successCode = NULL
-failureCode = 'if(!runMerge){stop("ERROR: Attempting to run merge, but the merged phenotype is unnamed. Exiting.")}'
+failureCode = 'if(runMerge){stop("ERROR: Attempting to run merge, but the merged phenotype is unnamed. Exiting.")}'
 
 readArg(Index, OutputVariable, successCode, failureCode, onlyIfUsed = T)
 
