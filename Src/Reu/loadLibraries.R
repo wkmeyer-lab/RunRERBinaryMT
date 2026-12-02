@@ -1,4 +1,17 @@
 controlFileLocation = "Src/Loc/dev/controlFile.R"
+mainDirectoryName = "RunRERBinaryMT"
+currentdirectory = getwd()
+if(basename(currentdirectory) != mainDirectoryName){
+  if(grepl(mainDirectoryName, currentdirectory)){
+    filepathToMainFolder = sub(paste0("(", mainDirectoryName, ").*"), "\\1", currentdirectory)
+    setwd(filepathToMainFolder)
+    message("Working directory has been set to the project main directory. This allows for consistent file loading. You may be recieving this message if exectuing the scripts directly from the scripts folder.")
+  }else{
+    stop("This script appear to being run outside of the RunRER Project. This breaks file loading and svaing. Please set the working directory to within the project.")
+  }
+}
+
+
 loadLibraries = function(returnClusterRun = T, install = F, useVisualizePackages = F, additionalLibraryLocations = NULL, loadAllScripts = F){
   
   #This line of code checks a global variable which can be set to let it know that libraries have already been loaded, to prevent re-runs on mulitple scripts.
