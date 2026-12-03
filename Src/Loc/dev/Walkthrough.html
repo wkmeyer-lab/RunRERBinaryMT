@@ -361,6 +361,13 @@ through datasets, phenotypes, and pruning methods.</p>
 RERConverge repo, to understand what the tool is, what it is measuring,
 and how it works. This walk through will only cover how to use the
 scripts this package includes.</p>
+<p>This package will perform easy, nimble, repeatable analyses of
+phenotype using RERConverge, and provide gene and gene-enrichment
+association with binary, categorical, and continuous phenotypes. This
+package also allows for the generation of alternative subsampling of a
+phenotype tree, and permulation correction of phenotypes. These
+functions require a supercomupting cluster and slightly more involved
+operation to be run.</p>
 <div id="fundamental-philosophy" class="section level2">
 <h2>FUNDAMENTAL PHILOSOPHY</h2>
 <p>The driving principle of this package is that no new code should need
@@ -369,45 +376,89 @@ controlled using ARGS, or specific inputs provided to pre-written
 scripts, that allow you to modify settings and reuse them in new
 analyses. Additionally, this package is designed so that it can run any
 number of RERConverge analyses, without them interfering with each
-other. As such, each analysis has its own <em>analysis prefix</em>,
-which is connected to all files from that analysis. Each analysis has
-its own folder in the Output directory, and all files have the analysis
-prefix attached to them. As such, the analysis prefix is also called a
-<em>file prefix</em>. All of the scripts in this package are made to be
-run as-is both locally, and on a cluster. If running the script locally,
-<strong>ensure that you do not run the “clusterRun = T” line of
-code.</strong></p>
+other. As such, each analysis has its own <em>prefix</em>, which is
+connected to all files from that analysis. Each analysis has its own
+folder in the Output directory, and all files have the analysis prefix
+attached to them. As such, the analysis prefix is also called a <em>file
+prefix</em>.</p>
+<p>All of the scripts in this package are made to be run as-is both
+locally, and on a cluster. If running the script locally, but are
+<strong>not</strong> using RStudio, <strong>ensure that you do not run
+the “clusterRun = T” line of code.</strong> This package uses detection
+of an RStudio environment as a proxy for the script being run
+interactively on a local machine, rather than through a terminal.</p>
+<p>The scripts in this package are stored in the <em>Src</em> folder.
+Scripts which are meant to be run directly can be found in the
+<em>Loc</em> folder. The <em>Reu</em> folder contains functions which
+are used within other scripts. <strong>All scripts mentioned in this
+walkthrough can be found in the Src/Loc folder</strong>.</p>
+<p>This package is controlled exclusively using ARGs, which can be
+supplied to scripts through: 1) The control file; 2) The command line
+used to run the R Scripts; 3) a manually created vector within the R
+script itself.</p>
+<p>The basic version of this analysis can be run by running the
+<strong>ExecutePackage.R</strong> script. It runs each of the relevant
+scripts in order. This is sufficient when running the package locally,
+and if not using alternative subsampling or permulation analyses. As
+alternative subsampling and permualtions both strongly advise the use of
+parrallelization, it is best to run the scripts individually to allow
+for parallelization if using these functions.</p>
 <div id="args-what-they-are-and-how-to-use-them." class="section level3">
 <h3><strong>ARGs – WHAT THEY ARE, AND HOW TO USE THEM.</strong></h3>
-<p>ARGs (short for arguments) is how you pass information to any of the
+<p>ARGs (short for arguments) are how you pass information to any of the
 included scripts. They are what allow you to change the settings of a
 script, or change what data it is processing. These ARGS are designed in
 such a way that the code can be easily run either locally, or by running
-the relevant R script on a supercomputing cluster. ARGS are formatted as
-follows: 1) ‘Index’ – this is a single letter which indicates which ARG
-is being supplied 2) = – this is an equal sign, which separates the
-index and content. 2) ‘Content’ – this is a string of characters (which
-can be interpreted as R code), that are the substance of an
-argument.</p>
-<p>Here is an example that shows how the ‘interpreted as code’
-functions. Lets say that I want to provide a vector of multiple strings
-in a single argument – in this example, which genesets I would like to
-run. First, I find the index of the ARG which controls genesets (see
-below). In this case, it is ‘g’. Note that arg indexes are <em>case
-sensitive</em>.</p>
+the relevant R script on a supercomputing cluster. In addition, a
+pre-made control file in the primary repo directory
+(<strong>ControlFile.R</strong>) is set up to allow easy, centralized
+editing of ARGs, with included descriptions of the ARG functions within
+the file.</p>
+<p>ARGS are formatted as follows: 1) ‘Index’ – this is a single letter
+which indicates which ARG is being supplied 2) = – this is an equal
+sign, which separates the index and content. 3) ‘Content’ – this is a
+string of characters (which can be interpreted as R code), that are the
+substance of an argument.</p>
+<p>All ARG indexes have the same meaning in all scripts used in this
+package, and are simply ignored by scripts they are not relevant to. As
+such, one set of ARGs can be set up for an analysis, and then provided
+to all of the scripts in this package. (This is how the control file
+functions.) If you want information on a scripts ARGs or how to use
+them, either read the documentation provided at the beginning of the
+script, or run the script with the ‘h=T’ argument to have the ARG
+documentation printed to the console.</p>
+<p>Here is an example of how to use an argument, as well as how the ARGs
+are ‘interpreted as code’. Lets say that I want to provide the list of
+genesets I want to run enrichments for – a vector of multiple strings in
+a single argument.</p>
+<p>First, I find the index of the ARG which controls genesets (see
+below). In this case, it is <code>g</code>. Note that arg indexes are
+<em>case sensitive</em>.</p>
 <p>Second I have the content I want to deliver. In this example, we want
 to run on the “gene” geneset, “exampleGeneSet1”, and “exampleGeneSet2”.
 Therefore, the content I want to deliver is <strong>c(“gene”,
 “exampleGeneSet1”, “exampleGeneSet2”)</strong>. This is R code for a
-vector, and can be used as the content of an ARG directly.</p>
-<p>ARGS are formatted slightly differently if you are running scripts
-locally, or on a cluster. This is due the the difference in how shell
-and R split entries in a vector. In shell, the arguments are separated
-by spaces, and any command characters (like quotes, or parentheses) need
-to be escaped (have a \ in front of them), so that they are not
-interpreted by shell. In R, the arguments are included as separate
-strings in a vector. Below is an example of that argument, in both
-formats.</p>
+vector, and can be used as the content of an ARG directly. This ability
+to parse vectors, or lists of vectors, is the example of interpreting
+the arguments as code.</p>
+<p>#When using the control file If using the control file, add the
+relevant text on the indicated line. An example of this exact argument
+is on line 36 of the control file. Additionally, the control file is
+already formatted correctly to handle the submission of multiple
+ARGs.</p>
+<p>Note that, by default, the values in the control file will be
+overwritten by values either supplied directly within the scripts or
+supplied through a command line launch. To prevent the control file from
+being superseded by these, use the toggles present in the control
+file.</p>
+<p>#When not using the control file If not using the control file, ARGs
+are formatted slightly differently if you are running scripts locally or
+on a cluster. This is due the the difference in how shell and R split
+entries in a vector. In shell, the arguments are separated by spaces,
+and any command characters (like quotes, or parentheses) need to be
+escaped (have a \ in front of them), so that they are not interpreted by
+shell. In R, the arguments are included as separate strings in a vector.
+Below is an example of that argument, in both formats.</p>
 <p>LOCAL:</p>
 <p><code>&#39;g=c(&quot;gene&quot;, &quot;exampleGeneSet1&quot;, &quot;exampleGeneSet2&quot;)&#39;</code></p>
 <p>NOTE how the quotes that wrap around the ARG are different from the
@@ -416,17 +467,17 @@ ones in the ARG.</p>
 <p><code>g=c\(\&quot;gene\&quot;\,\&quot;exampleGeneSet1\&quot;\,\&quot;exampleGeneSet2\&quot;\)</code></p>
 <p>NOTE how the cluster ARG does not contain any spaces within an
 ARG.</p>
-<p>For each script, you will have multiple things that change between
-analyses, so you will need to submit multiple ARGs. As before, how you
-submit multiple ARGs varies slightly when running locally or on a
-cluster. Locally, the multiple ARGs are included as a vector of strings.
-On a cluster, each ARG is separated by a space. For this example, we
-will use an analysis prefix (‘r’) of <strong>“ArgumentExample”</strong>
-as our second argument. Examples for both local and cluster use have
-been included below.</p>
+<p>For most scripts you will need to submit multiple ARGs. As before,
+how you submit multiple ARGs varies slightly when running locally or on
+a cluster. Locally, the multiple ARGs are included as a vector of
+strings. On a cluster, each ARG is separated by a space. For this
+example, we will use a file prefix (governed by the index
+<code>r</code>) of <strong>“ArgumentExample”</strong> as our second
+argument. Examples of multiple ARGs in both local and cluster formats
+use have been included below.</p>
 <p>LOCAL:</p>
 <p><code>args = c(&#39;r=ArgumentExample&#39;, &#39;g=c(&quot;gene&quot;, &quot;exampleGeneSet1&quot;, &quot;exampleGeneSet2&quot;)&#39;)</code></p>
-<pre><code>NOTE how if the ARG is only a single string, it only needs one set of quotes. It is proccessed into a string automatically. </code></pre>
+<pre><code>NOTE how an ARG contains only one string (such as &#39;r&#39;), it only needs one set of quotes. It is proccessed into a string automatically. </code></pre>
 <p>SHELL / CLUSTER:</p>
 <p><code>r=ArgumentExample g=c\(\&quot;gene\&quot;\,\&quot;exampleGeneSet1\&quot;\,\&quot;exampleGeneSet2\&quot;\)</code></p>
 <p>From here on, ARGs will be presented in their locally run format, as
@@ -436,6 +487,60 @@ interface.</p>
 </div>
 <div id="running-this-pipeline-what-do-i-do" class="section level3">
 <h3>RUNNING THIS PIPELINE – WHAT DO I DO?</h3>
+<p>To run this pipeline, there are two primary stages. The first is to
+determine the ARGs that you will be using for your analysis. The second
+is to run the analysis scripts while providing the ARGs to them.</p>
+<p>In this walkthrough, we will be running the scripts via
+ExecutePackage.R, and supplying arguments through the control file. If
+you would like to check your work, a version of the control file which
+is already set up to correctly run the walkthrough can be found in
+<strong>Src/Loc/Dev</strong>.</p>
+<p>For the first step, open the <strong>ExecutePackage.R</strong> file.
+This script runs each of the scripts within this package in the correct
+order, so we will use it to determine which ARGs we need to supply.
+Additionally, it has an abridged list of the ARGs used by the pipeline
+included in its usage text. You can either read this abridged list, or
+read the ARG descriptions within each script executed by
+ExecutePackage.R. For this walkthough, we will only need ARGs included
+in the abridged list, so read that for now.</p>
+<p>The first section is the REQUIRED section. These are ARGs which, if
+not provided, will prevent the pipeline from running. These required
+arguents have been grouped into two steps, “Analysis” and “Tree
+Creation”. Tree creation is singled out for a few reasons. Primarily,
+phenotype tree generation (and ancestral trait reconstruction) is the
+step that has the most inputs, has the most variance (due to potential
+differences in ancestral state reconstruction decisions), and is the
+most likely to be subject to errors (from either the user or input
+data). As such, it benefits the most from being checked manually, and
+potentially re-run to make changes before continuing with the analysis.
+Additionally, it both runs quickly and produces very small output files,
+and thus can easily be run locally. <strong>It is advised that you check
+the outputs of your tree creation step before performing additional
+analyses</strong>, especially if you are pruning the tree. Make note of
+the assigned values of ancestral nodes. For binary and categorical
+traits, this can be done via the tree pdf produced by the script.</p>
+<p>We will need to supply values for all of the arguments within the
+“required” section to run the pipeline. Firstly, we have the file
+prefix. In this case, set it to “Demo”. This can be done by typing Demo
+onto line 11 of the control file. Do this now, and you can check your
+work using the provided example. This could also be done using
+<code>r=Demo</code> if not using the control file. An example of both
+in-script and command line ARGs for the walkthrough will be provided at
+the ned, but will otherwise not be mentioned again.</p>
+<p>The next piece of required data is the location of the Trees file.
+The Trees file is an RERConverge mainTrees object, which contains gene
+trees, as well as a master tree. This can be stored either as the input
+trees in a .txt file, or as a pre-processed .rds file. The scripts can
+process both, but a .rds file is recommended, as it loads far faster. In
+this walkthrough, we will use the <em>toytrees</em> installed with
+RERConverge as our Gene Tree data. I have included a .rds version of
+this file, for fast load times. It can be found
+at:<code>Data/toyTrees.rds</code></p>
+<p>If you wish to To view the contents of this file, use the readRDS
+function. <code>toyTrees = readRDS(&quot;Data/toyTrees.rds&quot;)</code> To find
+the names as they appear on the trees, that is stored in the object’s
+mastertrees’ tipvalues. If you used the above code, this can be printed
+with <code>toyTrees$masterTree$tip.label</code>.</p>
 <p>This pipeline has two main steps. These two steps are:</p>
 <ol style="list-style-type: decimal">
 <li><p>Phenotype Tree Generation</p></li>
@@ -449,10 +554,7 @@ subject to errors (from either the user or input data). As such, it
 benefits the most from being checked manually, and potentially re-run to
 make changes before continuing with the analysis. Additionally, it both
 runs quickly and produces very small output files, and thus can easily
-be run locally. Additionally, phenotype tree creation uses so many
-unique arguments that separating phenotype tree creation into a separate
-set of ARG indexes allows the ARG indexes in each step to be more
-relevant to the ARG they refer to.</p>
+be run locally.</p>
 <p>This pipeline has two main input data sources. They are:</p>
 <ol style="list-style-type: decimal">
 <li><p>Gene Trees (mainTrees object). This provides evolutionary rate
@@ -469,12 +571,12 @@ locations, and relevant column names. However, you do need the location
 of the two input files.</p>
 <p><strong>TREES FILE</strong></p>
 <p>The Trees file is an RERConverge mainTrees object, which contains
-gene trees, as well as a master tree. This can be stored either as a
-.txt file, or a .rds file. The scripts can process both, but a .rds file
-is recommended, as it loads far faster. In this walkthrough, we will use
-the <em>toytrees</em> installed with RERConverge as our Gene Tree data.
-I have included a .rds version of this file, for fast load times. It can
-be found at:</p>
+gene trees, as well as a master tree. This can be stored either as the
+input trees in a .txt file, or as a pre-processed .rds file. The scripts
+can process both, but a .rds file is recommended, as it loads far
+faster. In this walkthrough, we will use the <em>toytrees</em> installed
+with RERConverge as our Gene Tree data. I have included a .rds version
+of this file, for fast load times. It can be found at:</p>
 <p><code>Data/toyTrees.rds</code></p>
 <p><strong>PHENOTYPE DATA</strong></p>
 <p>This pipeline can handle phenotype data from a .csv file with any
@@ -489,14 +591,11 @@ displaying common names on trees.</p>
 <p>In this walkthrough, I have provided example data, which can be found
 at <em>examplePhenotypeData.csv</em> in the <em>Data</em> folder.</p>
 <p><code>Data/examplePhenotypeData.csv</code></p>
-<p>This data file intentionally includes reasonable (but somewhat odd)
-column names, to demonstrate the column specification functions. Open
-the file to see the column names.</p>
 </div>
 <div id="running-the-pipeline-step-1-make-a-phenotype-tree" class="section level3">
 <h3>RUNNING THE PIPELINE – STEP 1: MAKE A PHENOTYPE TREE</h3>
 <p>In this tutorial, we will be creating a categorical phenotype tree.
-For a binary or continuous phenotype, use MakeContinousPheontypeTree.R
+For a binary or continuous phenotype, use MakeContinousPhenotypeTree.R
 or MakeBinaryPhenotypeTree.R, and their respective arguments,
 instead.</p>
 <p>The first step is to open up the relevant script. In this case,
@@ -511,7 +610,7 @@ for them. In this case, that is as follows:</p>
 # d = spreadSheetFilename.csv                            This sets the spreadsheet to read the data from 
 # a = &quot;annotCollumn&quot;                                     This is the column with the phenotype information
 # n = &quot;nameColumn&quot;                                       This sets the column with the tip names as they appear in the maintrees file. 
-# c = &lt;c(&quot;nameOfCategory1,&quot;nameOfCategory2&quot;)&gt;            This is the list of category names, include ALL categories to be included (even those merged later)
+# c = &lt;c(&quot;nameOfCategory1&quot;,&quot;nameOfCategory2&quot;)&gt;            This is the list of category names, include ALL categories to be included (even those merged later)
 # - optional - 
 # u = list(c(&quot;replace1&quot;, &quot;with1&quot;),c(&quot;replace2, with2&quot;))
 # o = list(c(&quot;phenotype1&quot;, &quot;intophen1&quot;), c(&quot;2&quot;, &quot;i2&quot;))   This causes combination phenotypes to be merged into the second phenotype, but does not replace standalone phenotypes
@@ -574,19 +673,25 @@ species in our data. That is too few species to provide meaningful
 signal, so lets make a new set of ARGs which combines the SemiAquatic
 species into the Aquatic category.</p>
 <p>The ARG to do that is as follows:</p>
-<pre><code>mergedCategories: u=list(c(&quot;SemiAquatic&quot;, &quot;Aquatic&quot;))</code></pre>
+<pre><code>mergedCategories: u=list(c(&quot;SemiAquatic&quot;, &quot;AnyAquatic&quot;), c(&quot;Aquatic&quot;, &quot;AnyAquatic&quot;))</code></pre>
 <p>To an updated set of ARGs is:</p>
-<p><code>args = c(&#39;r=walkthroughExample&#39;, &#39;v=F&#39;, &#39;m=Data/toyTrees.rds&#39;, &#39;d=Data/examplePhenotypeData.csv&#39;, &#39;a=myPhenotype&#39;, &#39;n=toyTips&#39;, &#39;c=c(&quot;Land&quot;, &quot;Aquatic&quot;, &quot;Flying&quot;, &quot;SemiAquatic&quot;)&#39;, u = list(c(&quot;SemiAquatic&quot;, &quot;Aquatic&quot;)))</code></p>
+<p><code>args = c(&#39;r=walkthroughExample&#39;, &#39;v=F&#39;, &#39;m=Data/toyTrees.rds&#39;, &#39;d=Data/examplePhenotypeData.csv&#39;, &#39;a=myPhenotype&#39;, &#39;n=toyTips&#39;, &#39;c=c(&quot;Land&quot;, &quot;Aquatic&quot;, &quot;Flying&quot;, &quot;SemiAquatic&quot;)&#39;, &#39;u=list(c(&quot;SemiAquatic&quot;, &quot;AnyAquatic&quot;), c(&quot;Aquatic&quot;, &quot;AnyAquatic&quot;))&#39;)</code></p>
 <p>Open <strong>MakeCategoricalPhenotypeTree.R</strong>, and run the
 script using that arg set. You can either copy the args in at the top of
 the script, run the code in this window (saving it in the environment),
-or run it in the console. When running the code locally <strong>make
-sure to NOT run the <code>clusterRun = T</code> line</strong>! This sets
-if the script should look for ARGs inside the args variable we just
-made, or as inputs from a command line launch. This line is enabled by
-default, so that it <em>is</em> run when the code is executed on a
-cluster. Also, make sure to not overwrite your <code>args</code> with a
-line of <code>args</code> inside the script!</p>
+or run it in the console. When running the code locally, <strong>if you
+are not using RStudio</strong> make sure to <strong>NOT run the
+<code>clusterRun = T</code> line</strong>! This sets if the script
+should look for ARGs inside the args variable we just made, or as inputs
+from a command line launch. It uses detection of an Rstudio environment
+as a proxy from being run locally, so if you are not using RStudio, it
+will run that line by default, so it is run when the code is executed on
+a cluster. This means you will either need to comment out that line
+before executing the full script, or run the script line-by-line (by
+holding shift+enter) on every line following the
+<code>clusterRun = T</code> line. Also, make sure to not overwrite your
+<code>args</code> with a line of <code>args</code> inside the
+script!</p>
 <p>Once the script has completed, go to the analysis’ output folder (in
 this case, <em>Output/walkthroughExample</em>), and look at the new
 categorical tree you have created. Confirm that it is correct –
@@ -611,12 +716,6 @@ ProcessAlternates.R
 RunAlternateEnrichments.R
 CombineAlternates.R
 AddAlternatesToCombinations.R</code></pre>
-<p>Each of these scripts can be run sequentially, using the same ARG
-set. Note that, when running locally <strong>make sure to NOT run the
-<code>clusterRun = T</code> line!</strong>. This means you will either
-need to comment out that line before executing the full script, or run
-the script line-by-line (by holding shift+enter) on every line following
-the <code>clusterRun = T</code> line.</p>
 <p>The Alternate scripts are used to run analyses on alternative species
 sets. If you try to run them locally (or without an ‘i’ argument), they
 will attempt to complete on each alternate in sequence. While this
@@ -719,10 +818,9 @@ gmt files: g=c(&quot;gene&quot;, &quot;Data/exampleGeneSet1.gmt&quot;, &quot;Dat
 <p>A full ARGs set, formatted to be run locally, is as follows:</p>
 <p><code>args = c(&#39;r=walkthroughExample&#39;, &#39;v=F&#39;, &#39;m=Data/toyTrees.rds&#39;, &#39;p=F&#39;, &#39;a=g&#39;, &#39;g=c(&quot;gene&quot;, &quot;Data/exampleGeneSet1.gmt&quot;, &quot;Data/exampleGeneSet2.gmt&quot;)&#39;)</code></p>
 <p>Open <strong>RunRERAndCorrelation.R</strong>, and run that script
-using the above ARGs. When running locally <strong>make sure to NOT run
-the <code>clusterRun = T</code> line!</strong>. Once that is complete,
-you will have RER results in the analysis’ output folder. Because we are
-not running a merged analysis, that script can be skipped. Open
+using the above ARGs. Once that is complete, you will have RER results
+in the analysis’ output folder. Because we are not running a merged
+analysis, that script can be skipped. Open
 <strong>EnrichmentAnalysisNew.R</strong>, and run it using the same
 args. It should run three times in total, once for each specific gene
 set (including “gene”). Finally, open and run

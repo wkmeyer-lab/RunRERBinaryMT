@@ -87,6 +87,22 @@ if(!exists("args", envir = environment(), inherits = FALSE)){
 }
 #-------------------------------
 
+
+
+
+#---------------------------------------------------------------------
+# --- working on walkthrough  --- 
+# --------------------------------------------------------------------
+
+toyTrees = readRDS("Data/toyTrees.rds")
+
+
+
+unique(pathsObject)
+resetEnrivonmentToSpecifiedVariables(baseData)
+
+args
+
 #---------------------------------------------------------------------
 # --- Combined Tree Generation Control Args  --- 
 # --------------------------------------------------------------------

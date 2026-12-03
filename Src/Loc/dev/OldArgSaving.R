@@ -108,6 +108,21 @@ MakeCategoricalPhenotype.R
 # l = <T or F>                                           DO NOT USE UNLESS SPECIFIED -- This determines if the liam infrence nodes should be added 
 # e = <T or F>                                           This sets if alternate species sets should be created. 
 
+#---------------------------------------------------------------------
+# --- MakeCategoricalPhenotypeTree.R --- 
+# --------------------------------------------------------------------
+
+
+args = c('r=ComplexDietHighSugarAllSpeciesTest', 'm=data/zoonomiaAllMammalsTrees.rds', 'td=Data/mergedData.csv', 'tp=ComplexHerbDiet', 'f=T', 'q=ER', 'tt=ZoonomiaTip', 'tz=T', 'tl=F',
+         'tc=c(
+              "Vertivore", "Omnivore", "Invertivore", "Frugivore", "Generalist Herbivore", "Granivore", "Mixed Herbivore", "Nectivore", "Strict Frugivore", "Strict Nectivore"
+            )',
+         'tr=list(
+            c("Mixed Herbivore", "HerbivoreGeneralist"), c("Generalist Herbivore", "HerbivoreGeneralist"), c("Granivore", "HerbivoreGeneralist"), 
+            c("Strict Frugivore", "SugarHerbviore"), c("Strict Nectivore", "SugarHerbviore"),c("Frugivore", "SugarHerbviore"), c("Nectivore", "SugarHerbviore")
+           )',
+         'tb=c("darkgreen", "darkblue","black", "yellow", "red")'
+)
 
 #---------------------------------------------------------------------
 # --- CombineAlternates.R --- 
