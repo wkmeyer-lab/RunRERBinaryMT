@@ -1,4 +1,4 @@
-controlFileLocation = "Src/Loc/Dev/controlFile-WalkthroughExample.R"
+controlFileLocation = "controlFile.R"
 mainDirectoryName = "RunRERBinaryMT"
 currentdirectory = getwd()
 if(basename(currentdirectory) != mainDirectoryName){

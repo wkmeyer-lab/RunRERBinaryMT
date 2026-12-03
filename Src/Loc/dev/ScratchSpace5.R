@@ -88,8 +88,20 @@ if(!exists("args", envir = environment(), inherits = FALSE)){
 #-------------------------------
 
 
+#---------------------------------------------------------------------
+# --- working on wynn gene file  --- 
+# --------------------------------------------------------------------
+test =readRDS("Output/ComplexDietCentralAnalysisSimplify2/ComplexDietCentralAnalysisSimplify2PermulationsPValueCorrelations.rds")
 
 
+toprint = data.frame(test[[1]]$permP.adj, test[[2]][[2]]$permP.adj,test[[2]][[3]]$permP.adj,test[[2]][[6]]$permP.adj)
+names(toprint) = c("omni-permP.adj", "HO-permP.adj", "IO-permP.adj", "OV-permP.adj")
+toprint[,5] = toprint[1] < 0.05
+toprint[,6] = toprint[2] < 0.05
+toprint[,7] = toprint[3] < 0.05
+toprint[,8] = toprint[4] < 0.05
+names(toprint)[5:8] = c("omni-permSignificant", "HO-permSignificant", "IO-permSignificant", "OV-permSignificant")
+write.csv(toprint, "Output/ComplexDietCentralAnalysisSimplify2/ComplexDietCentralAnalysisSimplify2MiscPermResults.csv")
 #---------------------------------------------------------------------
 # --- working on walkthrough  --- 
 # --------------------------------------------------------------------
