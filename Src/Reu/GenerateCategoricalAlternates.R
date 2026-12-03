@@ -48,6 +48,7 @@ if(file.exists(allSpeciesTreeFilename)){
   filePrefix = mainFilePrefix
   generateAlternates = T
   message("Created AllSpecies Tree")
+  allSpeciesTree = readRDS(allSpeciesTreeFilename)
 }
 
 

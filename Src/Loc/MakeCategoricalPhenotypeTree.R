@@ -45,18 +45,6 @@ source("Src/Reu/CategoricalDropTip.R")
 if(!exists("args", envir = environment(), inherits = FALSE)){
   #This is a space where you can manually write in arguments for the script. 
   #The above if statement ensures these lines will not override any existing args if the script is run whole-sale. 
-  
-  args = c('r=ComplexDietHighSugarAllSpeciesTest', 'm=data/zoonomiaAllMammalsTrees.rds', 'td=Data/mergedData.csv', 'tp=ComplexHerbDiet', 'f=T', 'q=ER', 'tt=ZoonomiaTip', 'tz=T', 'tl=F',
-           'tc=c(
-              "Vertivore", "Omnivore", "Invertivore", "Frugivore", "Generalist Herbivore", "Granivore", "Mixed Herbivore", "Nectivore", "Strict Frugivore", "Strict Nectivore"
-            )',
-           'tr=list(
-            c("Mixed Herbivore", "HerbivoreGeneralist"), c("Generalist Herbivore", "HerbivoreGeneralist"), c("Granivore", "HerbivoreGeneralist"), 
-            c("Strict Frugivore", "SugarHerbviore"), c("Strict Nectivore", "SugarHerbviore"),c("Frugivore", "SugarHerbviore"), c("Nectivore", "SugarHerbviore")
-           )',
-           'tb=c("darkgreen", "darkblue","black", "yellow", "red")'
-  )
-  
     
 }
 #-------------------------------

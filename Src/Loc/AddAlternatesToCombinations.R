@@ -92,8 +92,8 @@ for(j in 1:length(geneSets)){
     alternatesData = readRDS(alternatesFilename)
     
   }else{
-    combinedGODataFilename = paste0(outputFolderName, filePrefix, "combinedGOResults-", geneSet, ".rds")
-    combinedData = readRDS(combinedGODataFilename)
+    combinedGODataFilename = paste0(outputFolderName, filePrefix, "combinedGOResults-", geneSet, ".csv")
+    combinedData = read.csv(combinedGODataFilename, row.names = 1, check.names = F)
     
     alternatesFilename = paste0(outputFolderName, filePrefix, "AlternatesCombinedEnrichments-" , geneSet, ".rds")
     alternatesData = readRDS(alternatesFilename)
@@ -107,6 +107,7 @@ for(j in 1:length(geneSets)){
   
   alternatesSingleDF <- imap(alternateSummaryColumns, function(df, nm) {
     parts <- strsplit(nm, "-")[[1]]
+    if(is.na(parts[2])){parts[2] =""}
     prefix <- paste0(substr(parts[1], 1, 1),
                      substr(parts[2], 1, 1))
     

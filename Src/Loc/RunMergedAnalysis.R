@@ -138,7 +138,7 @@ if(runMerge){ # This is a check that allows the script to report when it is doin
   #Add them to the combined correlation file 
   mainPairwiseCorrelationFileName = paste(outputFolderName, filePrefix, "PairwiseCorrelationFile", sep= "") #make a name for the pairwise comparisons based on prefix
   mainPairwiseCategorical = readRDS(paste0(mainPairwiseCorrelationFileName, ".rds"))
-  mergedPairwiseCategorical = readRDS(pairwiseCorrelationFileNameValue)
+  mergedPairwiseCategorical = readRDS(paste0(pairwiseCorrelationFileNameValue, ".rds"))
   
   names(mainPairwiseCategorical) = gsub(" ", "", names(mainPairwiseCategorical))
   names(mergedPairwiseCategorical) = gsub(" ", "", names(mergedPairwiseCategorical))

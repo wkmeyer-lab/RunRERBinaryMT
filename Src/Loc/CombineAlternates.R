@@ -26,7 +26,6 @@ source("Src/Reu/trimGmtFilenameToSetname.R")
 if(!exists("args", envir = environment(), inherits = FALSE)){
   #This is a space where you can manually write in arguments for the script. 
   #The above if statement ensures these lines will not override any existing args if the script is run whole-sale. 
-
 }
 #-------------------------------
 
@@ -51,16 +50,63 @@ source("Src/Reu/StandardizedStartupCode.R") #This runs the standardized code blo
   usingGene = T
   validGeneArguments = c("NULL", "gene", "Gene")
   
+  #Used for the subsidiary CombinePairwiseResults
+  subdirectoryValueList = NULL
+  significanceCutoff = 0.05
+  usePermulations = F
+  addPermulations = F
+  writeData = T
+  
   #Load from args 
   source("Src/Reu/ArgumentImport.R")
   
+  #Have this script only run on folders with the pairwise comparison format
+  subdirectoryValueList = subdirectoryValueList[grep("-", subdirectoryValueList)]
+  #Convert geneset paths to geneset indicators
   geneSets = trimGmtFilenameToSetname(geneSets)
 }
 # --- Main code ---
 
 primaryOutputFolderName = outputFolderName
 primaryFilePrefix = filePrefix
+primarySubdirectoryList = subdirectoryValueList
+alternateSets = readRDS(paste0(primaryOutputFolderName, primaryFilePrefix, "AlternatePruningSpecies.rds"))
+
 #---
+#Determine the number of alternates 
+#---
+PairwiseCorrelationsFilenames = list.files(paste0(primaryOutputFolderName, "Alternates/"), pattern = "PairwiseCorrelationFile.rds")
+if(any(grepl("Merged", PairwiseCorrelationsFilenames))){
+  PairwiseCorrelationsFilenames = PairwiseCorrelationsFilenames[-grep("Merged", PairwiseCorrelationsFilenames)]
+}
+numAlternates = length(PairwiseCorrelationsFilenames)
+
+#---
+#Combine the results for each alternates to a single file 
+#---
+for(u in 1:numAlternates){
+  message(u)
+  filePrefix = paste0("Alternate", u, primaryFilePrefix)
+  outputFolderName = paste0(primaryOutputFolderName, "Alternates/")
+  subdirectoryValueList = primarySubdirectoryList
+  
+  #Run the RER and Correlation 
+  alreadyBlockingArgImports = exists("NoArgUpdate")
+  if(!alreadyBlockingArgImports){NoArgUpdate = "Exists"}
+  CurrentScript = paste("CombineAlternates -> CategoricalCombinePairwiseResults.R")
+  source("Src/Loc/CategoricalCombinePairwiseResults.R")
+  
+  if(!alreadyBlockingArgImports){rm(NoArgUpdate)}
+}
+
+outputFolderName = primaryOutputFolderName
+filePrefix = primaryFilePrefix
+
+
+#---
+#Combine the gene results across alternates 
+#---
+
 if(usingGene){
   #load correlations
   PairwiseCorrelationsFilenames = list.files(paste0(outputFolderName, "Alternates/"), pattern = "PairwiseCorrelationFile.rds")
@@ -72,7 +118,9 @@ if(usingGene){
   
   
   overallCorrelationsFilenames = list.files(paste0(outputFolderName, "Alternates/Overall"), pattern = "CorrelationFile.rds")
-  overallCorrelationsFilenames = overallCorrelationsFilenames[-grep("Merged", overallCorrelationsFilenames)]
+  if(any(grepl("Merged", overallCorrelationsFilenames))){
+    overallCorrelationsFilenames = overallCorrelationsFilenames[-grep("Merged", overallCorrelationsFilenames)]
+  }
   overallCorrelationsFilenames = paste0("Overall/", overallCorrelationsFilenames)
   overallCorrelationsFilenames = paste0(outputFolderName, "Alternates/", overallCorrelationsFilenames)
   
@@ -179,94 +227,15 @@ if(usingGene){
   message("Completed gene combinations")
 }
 
-#----
-#Combine enrichments
-#----
-for(j in 1:length(geneSets)){
-  geneSet = geneSets[j]
+
+for(k in 1:length(geneSets)){
+  geneSet = geneSets[k]
   if(geneSet %in% validGeneArguments){
     isGo = F
     next()
   }else{
     isGo = T
   }
-
-  alternateSets = readRDS(paste0(primaryOutputFolderName, primaryFilePrefix, "AlternatePruningSpecies.rds"))
-  
-  
-  subdirectories = list.dirs(paste0(outputFolderName, "Alternates"))
-  subdirectories = subdirectories[-which(subdirectories == paste0(outputFolderName, "Alternates"))]
-  subdirectories = gsub(paste0(outputFolderName, "Alternates/"), "", subdirectories)
-  
-  pairwiseSets = subdirectories
-  
-  
-
-  outputFolderName = paste0(outputFolderName, "Alternates/")
-  
-  
-
-  for(j in 1:length(alternateSets)){
-    message(j)
-    currentAlternate = j
-    filePrefix = paste0("Alternate", j, primaryFilePrefix)
-
-      GOResults = list()
-      for(i in 1:length(pairwiseSets)){
-        currentSet = pairwiseSets[i]
-        correlationSubsetName = gsub("-", " - ", currentSet)
-        correlationPrefix = paste(substr(strsplit(currentSet, split = "-")[[1]],1,1), collapse = '')
-        
-        goFilename = paste0(outputFolderName, currentSet, "/", filePrefix, currentSet,"Enrichment-", geneSet, ".rds")
-        currentGoData = readRDS(goFilename)[[1]]
-        
-        
-        
-        
-        #names(currentGoData) = paste0(correlationPrefix, "-", names(currentGoData))
-        
-  
-        GOResults[[i]] = currentGoData
-        names(GOResults)[i] = currentSet
-        
-      }
-      rm(currentGoData)
-      
-      GoCombinedResults = NA
-      longestGOResult = which(sapply(GOResults, nrow) == max(sapply(GOResults, nrow)))[1]
-      for(i in 1:length(GOResults)){
-        if(all(rownames(GOResults[[i]]) == rownames(GOResults[[longestGOResult]]))){
-          cat("Combining GO Data", i, "\n")
-          GoCombinedResults = cbind(GoCombinedResults, GOResults[[i]])
-        }else{
-          tryCatch({
-            cat("Mismatch in order; reordering current data to first data; Combining GO Data", i, "\n")
-            
-            which(!rownames(GOResults[[longestGOResult]]) %in% rownames(GOResults[[i]]))
-            
-            matchedOrder = match(rownames(GOResults[[longestGOResult]]), rownames(GOResults[[i]]))
-            #matchedOrder = matchedOrder[-which(is.na(matchedOrder))]
-            GOResults[[i]] = GOResults[[i]][matchedOrder,]
-            #GoCombinedResults = cbind(GoCombinedResults, GOResults[[i]])
-          },error = function(e){      
-            stop("Rownames of GO results are not the same and cannot be reordered, there is an issue with the GO data.")
-          }
-          
-          )
-
-        }
-      }
-      #GoCombinedResults = GoCombinedResults[,-1]
-      
-     
-      
-      if(saveCombinedData){
-        combinedGODataFilename = paste0(outputFolderName, filePrefix, "combinedGOResults-", geneSet)
-        saveRDS(GOResults, paste0(combinedGODataFilename, ".rds"))
-      }
-  }
-  
-  message("Completed GO combinations for individual alternates")
   
   #---- 
   #combine alternates
@@ -279,12 +248,12 @@ for(j in 1:length(geneSets)){
   
   #Set the order of the enrichment runs correctly 
   
-
-
+  
+  
   
   #First, confirm all rownames are the same within the enrichment runs 
   errorSet = NA
-  for(i in 1:100){
+  for(i in 1:length(EnrichmentRuns)){
     mainRowNames = rownames(EnrichmentRuns[[i]][[1]])
     for(j in 2:length(EnrichmentRuns[[i]])){
       newRowNames = rownames(EnrichmentRuns[[i]][[j]]) 
@@ -332,8 +301,12 @@ for(j in 1:length(geneSets)){
     }
   }
   
-  
-  
+  EnrichmentRuns <- lapply(EnrichmentRuns, function(sublist) {
+    lapply(sublist, function(df) {
+      names(df) <- sub("^[^-]*-", "", names(df))
+      df
+    })
+  })
   
   combinedEnrichment <- lapply(seq_along(EnrichmentRuns[[1]]), function(g) {
     
@@ -360,6 +333,9 @@ for(j in 1:length(geneSets)){
   })
   
   names(combinedEnrichment) <- names(EnrichmentRuns[[1]])
+  
+
+
   
   
   combinedEnrichment <- lapply(combinedEnrichment, function(df) {
@@ -427,3 +403,4 @@ for(j in 1:length(geneSets)){
   saveRDS(combinedEnrichment, paste0(primaryOutputFolderName, primaryFilePrefix, "AlternatesCombinedEnrichments-" , geneSet, ".rds"))
   
 }
+

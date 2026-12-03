@@ -170,7 +170,7 @@ readArg = function(index, outputVariable = NULL,
         if(!is.null(outputVariable) && exists(outputVariable, envir = parent.frame())){
           defaultValue = get(outputVariable, envir = parent.frame(), inherits = TRUE)
           if(is.null(defaultValue)){defaultValue = "NULL"}
-          emptyMessage = paste("No", outputVariable, "provided; using", defaultValue)
+          emptyMessage = paste("No", outputVariable, "provided; using", paste(defaultValue, collapse = ", "))
         }else{
           emptyMessage = paste0("No ", outputVariable, " provided; using default.")
         }

@@ -28,39 +28,40 @@ source("Src/Reu/trimGmtFilenameToSetname.R")
 if(!exists("args", envir = environment(), inherits = FALSE)){
   #This is a space where you can manually write in arguments for the script. 
   #The above if statement ensures these lines will not override any existing args if the script is run whole-sale. 
-  args = c('r=ComplexDietCentralAnalysisSimplify', 'g=c("gene", "KeggReactome")')
 }
 #-------------------------------
 
-# --- Standard start-up code; identical in all scripts---
-source("Src/Reu/StandardizedStartupCode.R") #This runs the standardized code block at this location, ensuring identity across scripts. 
-#This code reads the "report args" help ARG, and returns the args if it is active. 
-#It then reads the filePrefix and sets the output directory to that file prefix, and reads the forceUpdate arg. 
-
-
-# --- Argument Imports ---
-{ # This bracket allows this code to be collapsed in Rstudio; it serves no code purpose. 
-  CurrentScript = "CategoricalCombinePairwiseResults.R"
-  # Defaults
-  geneSets = NULL
-  validGeneArguments = c("NULL", "gene", "Gene")
-  subdirectoryValueList = NULL
-  usePermulations = F
-  addPermulations = F
-  writeData = T
-  significanceCutoff = 0.05
+if(!exists("NoArgUpdate")){ #This line allows other scripts to run this code without regenerating args, if that script creates a "NoArgUpdate" variable.
+  
+  # --- Standard start-up code; identical in all scripts---
+  source("Src/Reu/StandardizedStartupCode.R") #This runs the standardized code block at this location, ensuring identity across scripts. 
+  #This code reads the "report args" help ARG, and returns the args if it is active. 
+  #It then reads the filePrefix and sets the output directory to that file prefix, and reads the forceUpdate arg. 
   
   
-  #Load from args 
-  source("Src/Reu/ArgumentImport.R")
+  # --- Argument Imports ---
+  { # This bracket allows this code to be collapsed in Rstudio; it serves no code purpose. 
+    CurrentScript = "CategoricalCombinePairwiseResults.R"
+    # Defaults
+    geneSets = NULL
+    validGeneArguments = c("NULL", "gene", "Gene")
+    subdirectoryValueList = NULL
+    usePermulations = F
+    addPermulations = F
+    writeData = T
+    significanceCutoff = 0.05
+    
+    
+    #Load from args 
+    source("Src/Reu/ArgumentImport.R")
+    
+    #Have this script only run on folders with the pairwise comparison format
+    subdirectoryValueList = subdirectoryValueList[grep("-", subdirectoryValueList)]
+    #Convert geneset paths to geneset indicators
+    geneSets = trimGmtFilenameToSetname(geneSets)
   
-  #Have this script only run on folders with the pairwise comparison format
-  subdirectoryValueList = subdirectoryValueList[grep("-", subdirectoryValueList)]
-  #Convert geneset paths to geneset indicators
-  geneSets = trimGmtFilenameToSetname(geneSets)
-
+  }
 }
-
 # ---- Main Code ----- 
 
 
@@ -90,6 +91,7 @@ correlationResults = append(correlationResults, overall)
 subdirectoryValueList = append(subdirectoryValueList, "Overall")
 
 if(usingGene){
+  message("Combining Gene Data")
   combinedResults = NA
   prefixSet = NULL
   prefixList = NULL
@@ -150,6 +152,7 @@ if(usingGene){
 
 # --- Import GO Data --- 
 if(usingGo){
+  message("Combining Geneset Enrichment Data")
   goSets = geneSets[-which(geneSets %in% validGeneArguments)]
   for(j in goSets){
     geneSet = j
@@ -157,7 +160,7 @@ if(usingGo){
     GOResults = list()
     for(i in 1:length(subdirectoryValueList)){
       currentSet = subdirectoryValueList[i]
-      correlationSubsetName = gsub("-", " - ", currentSet)
+      correlationSubsetName = gsub("-", "-", currentSet)
       correlationPrefix = paste(substr(strsplit(currentSet, split = "-")[[1]],1,1), collapse = '')
       
       goFilename = paste0(outputFolderName, currentSet, "/", filePrefix, currentSet,"Enrichment-", geneSet, ".rds")
@@ -187,7 +190,7 @@ if(usingGo){
         
         
         GOResults[[i]] = currentGoData
-        names(GOResults)[i] = correlationPrefix
+        names(GOResults)[i] = correlationSubsetName
       }, error = function(e) {
         message("Skipping file: ", goFilename, " | Error: ", conditionMessage(e))
       })
@@ -218,8 +221,12 @@ if(usingGo){
           which(!rownames(GOResults[[longestGOResult]]) %in% rownames(GOResults[[i]]))
           
           matchedOrder = match(rownames(GOResults[[longestGOResult]]), rownames(GOResults[[i]]))
-          #matchedOrder = matchedOrder[-which(is.na(matchedOrder))]
+          
           GOResults[[i]] = GOResults[[i]][matchedOrder,]
+          
+          #Update the rownames of missing GO sets to the name from the longest result, so that they are correctly names instead of having NA as the name
+          missingGenesets = which(is.na(matchedOrder))
+          rownames(GOResults[[i]])[missingGenesets] = rownames(GOResults[[longestGOResult]])[missingGenesets]
           GoCombinedResults = cbind(GoCombinedResults, GOResults[[i]])
         },error = function(e){      
           stop("Rownames of GO results are not the same and cannot be reordered, there is an issue with the GO data.")
@@ -229,14 +236,15 @@ if(usingGo){
       }
     }
     GoCombinedResults = GoCombinedResults[,-1]
-    rm(GOResults)
+    rownames(GoCombinedResults) = rownames(GOResults[[longestGOResult]])
+    #rm(GOResults)
     
     
     
     if(writeData){
       combinedGODataFilename = paste0(outputFolderName, filePrefix, "combinedGOResults-", geneSet)
       write.csv(GoCombinedResults, paste0(combinedGODataFilename, ".csv"))
-      saveRDS(GoCombinedResults, paste0(combinedGODataFilename, ".rds"))
+      saveRDS(GOResults, paste0(combinedGODataFilename, ".rds"))
     }
   }
 }

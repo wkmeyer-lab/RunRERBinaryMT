@@ -135,21 +135,24 @@ if(usingGo){
       #enrichmentListName = substring(geneSets[j], 6, last = (nchar(geneSets[j]) - 4)) #Old code to make a set name based on the file name. 
       names(annotationsList) = enrichmentListName                                     #name geneset list with that name 
       
-      enrichmentResult = fastwilcoxGMTall(rerStats, annotationsList, outputGeneVals = T, num.g =2) #run enrichment analysis 
-      
-      #This version run it on all of the genesets, regardless of the numebr f included genes; useful for order consistency. 
-      #enrichmentResult = fastwilcoxGMTall(rerStats, annotationsList, outputGeneVals = T, num.g =0) #run enrichment analysis 
-      
-      #save the enrichment output
+      #get the enrichment filename
       if(usePermulations == F){
         enrichmentFileName = paste(outputFolderName, filePrefix, subdirectoryValue, "Enrichment-", enrichmentListName, ".rds", sep= "") #make a filename based on the prefix and geneset
       }else{
         enrichmentFileName = paste(outputFolderName, filePrefix, subdirectoryValue, "Enrichment-Permulation-", enrichmentListName, ".rds", sep= "") #make a filename based on the prefix and geneset
       }
-      saveRDS(enrichmentResult, enrichmentFileName)                                   #Save the enrichment 
-      gc()
-      if(!i == 0){ #stops from writing two copies of the same sheet when no subdirectories. 
-        if(!clusterRun){write.xlsx(enrichmentResult[[1]], file=enrichmentCsvName, sheetName=enrichmentListName, row.names=T, append = T)}
+      if(!file.exists(enrichmentFileName) | forceUpdate){                       #Unless the enrichment already exists 
+        enrichmentResult = fastwilcoxGMTall(rerStats, annotationsList, outputGeneVals = T, num.g =2) #run enrichment analysis 
+        
+        #This version run it on all of the genesets, regardless of the numebr f included genes; useful for order consistency. 
+        #enrichmentResult = fastwilcoxGMTall(rerStats, annotationsList, outputGeneVals = T, num.g =0) #run enrichment analysis 
+        
+        
+        saveRDS(enrichmentResult, enrichmentFileName)                                   #Save the enrichment 
+        gc()
+        if(!i == 0){ #stops from writing two copies of the same sheet when no subdirectories. 
+          if(!clusterRun){write.xlsx(enrichmentResult[[1]], file=enrichmentCsvName, sheetName=enrichmentListName, row.names=T, append = T)}
+        }
       }
     }
   }

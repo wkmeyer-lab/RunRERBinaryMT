@@ -116,21 +116,20 @@ if(!file.exists(paste(RERFileName)) | forceUpdate){                             
 
 # --- PATHS ---
 
-pathsFileName = paste(outputFolderName, filePrefix, phenotypeStyle, "PathsFile.rds", sep= "") #Set a filename for the pathss based on the prefix and style
-if(!file.exists(paste(pathsFileName)) | forceUpdate){                           #if it does not exist, or update is forced 
-  if(phenotypeStyle == "Binary"){                                               #If binary 
-    pathsObject = tree2Paths(phenotypeTree, mainTrees, binarize=T, useSpecies = speciesFilter)  #make path with binary function
-  }else if(phenotypeStyle == "Continuous"){                                      #If continous
-    continousTraitVector = readRDS(phenotypeTreeLocation)                         #repurposing the phenotype tree argument for this, as it is the equivalent
-    pathsObject = char2Paths(phenotypeTree, mainTrees, metric = continousMetric)
-  } else if(phenotypeStyle == "Categorical"){                                   #if categorical
-      pathsObject = tree2Paths(phenotypeTree, mainTrees, useSpecies = speciesFilter, categorical = TRUE) #do not binarize; the categorical data is already contained in the phenotype tree.
-  }
-  saveRDS(pathsObject, file = pathsFileName)                                    #Save the paths
-}else{
-  pathsObject = readRDS(pathsFileName)                                          #If the file already exists, use the existing one.
+#Always generate a new path, for compatibility with merged or alternate analyses 
+if(phenotypeStyle == "Binary"){                                               #If binary 
+  pathsObject = tree2Paths(phenotypeTree, mainTrees, binarize=T, useSpecies = speciesFilter)  #make path with binary function
+}else if(phenotypeStyle == "Continuous"){                                      #If continous
+  continousTraitVector = readRDS(phenotypeTreeLocation)                         #repurposing the phenotype tree argument for this, as it is the equivalent
+  pathsObject = char2Paths(phenotypeTree, mainTrees, metric = continousMetric)
+} else if(phenotypeStyle == "Categorical"){                                   #if categorical
+  pathsObject = tree2Paths(phenotypeTree, mainTrees, useSpecies = speciesFilter, categorical = TRUE) #do not binarize; the categorical data is already contained in the phenotype tree.
 }
 
+pathsFileName = paste(outputFolderName, filePrefix, phenotypeStyle, "PathsFile.rds", sep= "") #Set a filename for the paths based on the prefix and style
+if(!file.exists(paste(pathsFileName)) | forceUpdate){                           #If one isn't saved or forceupdate
+  saveRDS(pathsObject, file = pathsFileName)                                    #Save the paths
+}
 
 # --- CORRELATION ---
 correlationFileName = correlationFileNameValue #Make a correlation filename based on the prefix, unless overwritten.

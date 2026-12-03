@@ -2,11 +2,7 @@
 # This script runs the pipeline in this package, by sourcing the various included .R files. 
 # In theory, it can be the only file used in an analysis. 
 # It includes places for the user to supply the args required to run the scripts. 
-# -- Libraries 
-source("Src/Reu/loadLibraries.R")
-loadLibraries(useVisualizePackages = T, loadAllScripts = T) # Note that this library load includes cluster run detection. 
-globalHasLoadedLibrariesAlready = T #because we just ran the most extensive version of library loading, we use a global variable to allow all other scripts to skip running library loading. 
-if(exists("NoArgUpdate")){rm(NoArgUpdate)} #Remove ArgUpdate blockers from previous scripts.
+
 # Here included is an ABRIDGED version of the args used to control the pipeline. 
 # It includes all of the args a used is likely to want to change, when running the analysis via this script. 
 # This notably lacks arguments for permulations (not run via this script).
@@ -17,13 +13,13 @@ if(exists("NoArgUpdate")){rm(NoArgUpdate)} #Remove ArgUpdate blockers from previ
 # - Required -
 # r  = filePrefix                                         This is a prefix used to organize and separate files by analysis run. Always required. 
 # m  = mainTreeFilename.txt or .rds                       This sets the location of the maintrees file
-#Analysis
-# a = <["b" or "binary"] or ["c" or "continuous"] or ["g" or "categorical"]>   This prefix is used to set the Analysis Style type of phenotype being supplied; it will detect automatically if not specified.
-# g = c("gene", "sets", "file", "paths")                  This sets the gene sets (file names) that the script should be run on, or "gene" for use on genes. 
 #Tree Creation
 # td = spreadSheetFilename.csv                            This sets the spreadsheet to read the data from 
 # tp = "phenotypeColumn"                                  This is the column with the phenotype information
 # tt = "tipColumn"                                        This sets the column with the tip names as they appear in the maintrees file.
+#Analysis
+# a = <["b" or "binary"] or ["c" or "continuous"] or ["g" or "categorical"]>   This prefix is used to set the Analysis Style type of phenotype being supplied; it will detect automatically if not specified.
+# g = c("gene", "sets", "file", "paths")                  This sets the gene sets (file names) that the script should be run on, or "gene" for use on genes. 
 
 # - Required, Defaults likely acceptable -
 # f  = forceUpdate <T or F>                               This prefix is used to force the regeneration of the script's output, even if the files already exist. Not required, not always used.
@@ -50,13 +46,20 @@ if(exists("NoArgUpdate")){rm(NoArgUpdate)} #Remove ArgUpdate blockers from previ
 # ps = "c('unprunedtip1', 'unprunedtip2')"                This allows you to add a list of specific tips to not be dropped during pruning. Must use the tip name, not common name. 
 # --- End arguments list ---
 #-------------------------------
+
+# -- Libraries 
+source("Src/Reu/loadLibraries.R")
+loadLibraries(useVisualizePackages = T, loadAllScripts = T) # Note that this library load includes cluster run detection. 
+globalHasLoadedLibrariesAlready = T #because we just ran the most extensive version of library loading, we use a global variable to allow all other scripts to skip running library loading. 
+if(exists("NoArgUpdate")){rm(NoArgUpdate)} #Remove ArgUpdate blockers from previous scripts.
+
 # -- Section to include manually-specified args --
 if(!exists("args", envir = environment(), inherits = FALSE)){
   #This is a space where you can manually write in arguments for the script. 
   #The above if statement ensures these lines will not override any existing args if the script is run whole-sale. 
   #Additionally, if no args exist and the script is being run locally, it will load args from the control file.
-  
 }
+
 # --- Standard start-up code; identical in all scripts---
 source("Src/Reu/StandardizedStartupCode.R") #This runs the standardized code block at this location, ensuring identity across scripts. 
 #This code reads the "report args" help ARG, and returns the args if it is active. 
@@ -70,7 +73,6 @@ source("Src/Reu/StandardizedStartupCode.R") #This runs the standardized code blo
   phenotypeStyle = NULL
   generateAlternates = NULL
   usedAlternates = NULL
-  
   
   #Load from args 
   source("Src/Reu/ArgumentImport.R")
@@ -89,12 +91,13 @@ source("Src/Reu/StandardizedStartupCode.R") #This runs the standardized code blo
 # ----- SCRIPT MAIN CODE ----
 # ---------------------------
 
+# --- Setup to clean up after each script ---
+executePackageData = ls(); executePackageData = ls()
+
 #---------------------------------------------------------------------
 # --- Phenotype Tree Creation  --- 
 # --------------------------------------------------------------------
-# Here included is an ABRIDGED version of the args used to control the phenotype tree portion of the pipeline. 
-# It includes all of the args a used is likely to want to change, when running the analysis via this script. 
-# A full list of of the ARGs used, as well as which script those args are used in, can be found at "Src/Reu/ArgImports.R
+
 
 
 if(phenotypeStyleExecute == "Categorical"){
@@ -106,7 +109,6 @@ if(phenotypeStyleExecute == "Categorical"){
 }else{
   stop("Invalid Phenotype Style supplied.")
 }
-
 
 
 #---------------------------------------------------------------------
@@ -131,13 +133,13 @@ if(phenotypeStyleExecute == "Categorical"){
 if(generateAlternatesExecute){
   #Run RER and Correlation on the alternates
   source("Src/Loc/ProcessAlternates.R")
-  
+
   #Run Enrichments for the alternates
   source("Src/Loc/RunAlternateEnrichments.R")
-  
+
   #Combine the alternates
   source("Src/Loc/CombineAlternates.R")
-  
+
   #If running a categorical phenotype, add the alternates to the combined files 
   if(phenotypeStyleExecute == "Categorical"){
     source("Src/Loc/AddAlternatesToCombinations.R")

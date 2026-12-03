@@ -100,7 +100,11 @@ for(i in usedAlternates){
   correlationFileNameValue = paste(outputFolderName, filePrefix, "CorrelationFile", sep= "")
   phenotypeVectorFilenameValue = paste(outputFolderName, filePrefix, "CategoricalPhenotypeVector.rds",sep="") #select the phenotype vector based on prefix
   pairwiseCorrelationFileNameValue = paste(outputFolderName, filePrefix, "PairwiseCorrelationFile", sep= "")
+  combinedCategoricalCorrelationFilenameValue = paste(outputFolderName, filePrefix, "CombinedCategoricalCorrelationFile", sep= "") # make this file for later functions that want it in combo
   correlationsOverallFilenameValue = paste(outputFolderName,"Overall/", filePrefix, "OverallCorrelationFile.rds", sep= "")
+  
+  
+  
   
   # --- ensure that the species filter and the alternate set match 
   alternateInFilter = all(currentSet %in% speciesFilter)

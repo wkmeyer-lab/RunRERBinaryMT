@@ -1,4 +1,4 @@
-controlFileLocation = "Src/Loc/dev/controlFile.R"
+controlFileLocation = "Src/Loc/Dev/controlFile-WalkthroughExample.R"
 mainDirectoryName = "RunRERBinaryMT"
 currentdirectory = getwd()
 if(basename(currentdirectory) != mainDirectoryName){
@@ -107,6 +107,7 @@ loadLibraries = function(returnClusterRun = T, install = F, useVisualizePackages
     #Only the most core scripts are loaded here, to make other dependencies clear in the relevant script
     #However, any other scripts which are sourced by the included scripts are included here, as a centralized resource, but not laoded by default. 
     source("Src/Reu/cmdArgImport.R")
+    #source("Src/Reu/resetEnvironmentToSpecifiedVariables.R")
     source(controlFileLocation)
     if(loadAllScripts){
       #Main additional scripts
