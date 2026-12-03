@@ -242,3 +242,6 @@ For more information on all of the functions, settings, and ARGs available in th
 
 
 
+## Generating a MainTrees file
+
+Work in progress. Updates to arive soon!
