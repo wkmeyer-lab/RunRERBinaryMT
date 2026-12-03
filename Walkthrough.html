@@ -392,17 +392,21 @@ Scripts which are meant to be run directly can be found in the
 <em>Loc</em> folder. The <em>Reu</em> folder contains functions which
 are used within other scripts. <strong>All scripts mentioned in this
 walkthrough can be found in the Src/Loc folder</strong>.</p>
-<p>This package is controlled exclusively using ARGs, which can be
-supplied to scripts through: 1) The control file; 2) The command line
-used to run the R Scripts; 3) a manually created vector within the R
-script itself.</p>
 <p>The basic version of this analysis can be run by running the
 <strong>ExecutePackage.R</strong> script. It runs each of the relevant
 scripts in order. This is sufficient when running the package locally,
 and if not using alternative subsampling or permulation analyses. As
-alternative subsampling and permualtions both strongly advise the use of
+alternative subsampling and permulations both strongly advise the use of
 parrallelization, it is best to run the scripts individually to allow
 for parallelization if using these functions.</p>
+<p>This package is controlled exclusively using ARGs, which can be
+supplied to scripts through: 1) The control file; 2) The command line
+used to run the R Scripts; 3) a manually created vector within the R
+script itself.</p>
+<p>Each script in this pipeline includes usage text at the start,
+describing the function of the script. It then also includes information
+on the ARGs utilized by the script, what they control, and their valid
+inputs.</p>
 <div id="args-what-they-are-and-how-to-use-them." class="section level3">
 <h3><strong>ARGs – WHAT THEY ARE, AND HOW TO USE THEM.</strong></h3>
 <p>ARGs (short for arguments) are how you pass information to any of the
@@ -436,29 +440,36 @@ below). In this case, it is <code>g</code>. Note that arg indexes are
 <em>case sensitive</em>.</p>
 <p>Second I have the content I want to deliver. In this example, we want
 to run on the “gene” geneset, “exampleGeneSet1”, and “exampleGeneSet2”.
-Therefore, the content I want to deliver is <strong>c(“gene”,
-“exampleGeneSet1”, “exampleGeneSet2”)</strong>. This is R code for a
-vector, and can be used as the content of an ARG directly. This ability
-to parse vectors, or lists of vectors, is the example of interpreting
-the arguments as code.</p>
-<p>#When using the control file If using the control file, add the
-relevant text on the indicated line. An example of this exact argument
-is on line 36 of the control file. Additionally, the control file is
-already formatted correctly to handle the submission of multiple
-ARGs.</p>
+Therefore, the content I want to deliver is
+<code>c(&quot;gene&quot;, &quot;exampleGeneSet1&quot;, &quot;exampleGeneSet2&quot;)</code>. This is R
+code for a vector, and can be used as the content of an ARG directly.
+This ability to parse vectors, or lists of vectors, is the example of
+interpreting the arguments as code.</p>
+<div id="when-using-the-control-file" class="section level4">
+<h4>When using the control file</h4>
+<p>If using the control file, add the relevant text on the indicated
+line. An example of this exact argument is on line 36 of the control
+file. Additionally, the control file is already formatted correctly to
+handle the submission of multiple ARGs.</p>
 <p>Note that, by default, the values in the control file will be
 overwritten by values either supplied directly within the scripts or
 supplied through a command line launch. To prevent the control file from
 being superseded by these, use the toggles present in the control
-file.</p>
-<p>#When not using the control file If not using the control file, ARGs
-are formatted slightly differently if you are running scripts locally or
-on a cluster. This is due the the difference in how shell and R split
-entries in a vector. In shell, the arguments are separated by spaces,
-and any command characters (like quotes, or parentheses) need to be
-escaped (have a \ in front of them), so that they are not interpreted by
-shell. In R, the arguments are included as separate strings in a vector.
-Below is an example of that argument, in both formats.</p>
+file.<br />
+If you wish to use a different control file, the file location of the
+control file can be edited within
+<strong>Src/Reu/loadLibraries.R</strong>.</p>
+</div>
+<div id="when-not-using-the-control-file" class="section level4">
+<h4>When not using the control file</h4>
+<p>If not using the control file, ARGs are formatted slightly
+differently if you are running scripts locally or on a cluster. This is
+due the the difference in how shell and R split entries in a vector. In
+shell, the arguments are separated by spaces, and any command characters
+(like quotes, or parentheses) need to be escaped (have a \ in front of
+them), so that they are not interpreted by shell. In R, the arguments
+are included as separate strings in a vector. Below is an example of
+that argument, in both formats.</p>
 <p>LOCAL:</p>
 <p><code>&#39;g=c(&quot;gene&quot;, &quot;exampleGeneSet1&quot;, &quot;exampleGeneSet2&quot;)&#39;</code></p>
 <p>NOTE how the quotes that wrap around the ARG are different from the
@@ -472,7 +483,7 @@ how you submit multiple ARGs varies slightly when running locally or on
 a cluster. Locally, the multiple ARGs are included as a vector of
 strings. On a cluster, each ARG is separated by a space. For this
 example, we will use a file prefix (governed by the index
-<code>r</code>) of <strong>“ArgumentExample”</strong> as our second
+<code>r</code>) of <code>&quot;ArgumentExample&quot;</code> as our second
 argument. Examples of multiple ARGs in both local and cluster formats
 use have been included below.</p>
 <p>LOCAL:</p>
@@ -480,10 +491,76 @@ use have been included below.</p>
 <pre><code>NOTE how an ARG contains only one string (such as &#39;r&#39;), it only needs one set of quotes. It is proccessed into a string automatically. </code></pre>
 <p>SHELL / CLUSTER:</p>
 <p><code>r=ArgumentExample g=c\(\&quot;gene\&quot;\,\&quot;exampleGeneSet1\&quot;\,\&quot;exampleGeneSet2\&quot;\)</code></p>
-<p>From here on, ARGs will be presented in their locally run format, as
-that is likely what is relevant to a reader. It would be a little
-surprising if you were completing a walk through via a shell
-interface.</p>
+</div>
+</div>
+<div id="input-data-what-do-i-need" class="section level3">
+<h3>INPUT DATA – WHAT DO I NEED?</h3>
+<p>This pipeline has three main input data sources. They are:</p>
+<ol style="list-style-type: decimal">
+<li><p><strong>Gene Alignments/MainTrees Object.</strong> This produces
+Gene trees and master tree, which provides evolutionary rate data for
+species and genes.</p></li>
+<li><p><strong>Phenotype Data.</strong> This is a spreadsheet with (at
+least) the species’ phenotype data, names as they appear in the gene
+trees, and scientific names.</p></li>
+<li><p><strong>Geneset files</strong> for enrichment analysis.</p></li>
+</ol>
+<div id="gene-alignments-maintrees" class="section level4">
+<h4>Gene Alignments / MainTrees</h4>
+<p>The MainTrees object is what is used to provide the genetic data in
+the analysis. It can be generated from alignment files, but this can
+take a significant amount of time, and genetic data can often be shared
+across analysis of mulitple phenotypes. As such, this script accepts
+<strong>either</strong> the path to a <strong>pre-made MainTrees
+file</strong> (possibly from a previous analysis using the pipeline), or
+the path to <strong>a folder of gene alignments</strong>, which the
+pipeline will use to generate a MainTrees file. Generation of a
+MainTrees file from alignments is covered in more detail in a later
+section of the walkthrough.</p>
+<p>The MainTrees file has two primary components. First, the gene trees,
+which are phylogenetic trees based on the alignment of an individual
+gene. As they are based on an individual gene’s alignment, they include
+only the species from that particular alignment, and may not include all
+species in the analysis. Each of these gene trees reflect the evolution
+of a single gene. Second, the master tree, is a phylogenetic tree based
+on the average of all gene trees which include all of the species in the
+dataset. This master tree represents the evolutionary relationship
+between all of the species in the dataset, and is used to represent the
+dataset as a whole.</p>
+<p>An example of a MainTrees file is included with RERConverge, and I
+have included a .rds version of the file for fast load times and use in
+this walkthrough. It can be found at:<code>Data/toyTrees.rds</code> If
+you wish to view the contents of this file, use the readRDS function.
+<code>toyTrees = readRDS(&quot;Data/toyTrees.rds&quot;)</code>. To find the names
+as they appear on the trees, that information is stored in the object’s
+mastertrees’ tip values. If you used the above code, this can be printed
+with <code>toyTrees$masterTree$tip.label</code>.</p>
+</div>
+<div id="phenotype-data" class="section level4">
+<h4>Phenotype Data</h4>
+<p>This pipeline can handle phenotype data from a .csv file with any
+column names, so long as the spreadsheet includes: 1) The phenotype data
+2) The species name as it appears in the gene trees and 3) The species’
+scientific name. The scripts have a few column names which they will
+check by default for that information, but if it is not one of those
+presets, you will need to supply the names of the columns via ARG.</p>
+<p>I have provided am example of phenotype data, which can be found at
+<em>examplePhenotypeData.csv</em> in the <em>Data</em> folder.
+<code>Data/examplePhenotypeData.csv</code></p>
+</div>
+<div id="geneset-files" class="section level4">
+<h4>Geneset files</h4>
+<p>If performing gene set enrichment, .gmt files for the used gene sets
+need to be provided to the script. <strong>If you are running strictly
+on genes, and not performing gene set enrichment, no files are
+required</strong>. In this case, simply use the <code>g=gene</code>
+argument to set the pipeline to run only on genes, and not gene sets.
+Common gene sets for enrichment analyses include GO, KEGG, and
+Reactome.</p>
+<p>I have provided two example gene set enrichment files, found at
+<code>exampleGeneSet1.gmt</code> and <code>exampleGeneSet2.gmt</code> in
+the Data folder.</p>
+</div>
 </div>
 <div id="running-this-pipeline-what-do-i-do" class="section level3">
 <h3>RUNNING THIS PIPELINE – WHAT DO I DO?</h3>
@@ -526,308 +603,217 @@ onto line 11 of the control file. Do this now, and you can check your
 work using the provided example. This could also be done using
 <code>r=Demo</code> if not using the control file. An example of both
 in-script and command line ARGs for the walkthrough will be provided at
-the ned, but will otherwise not be mentioned again.</p>
+the end, but will otherwise not be mentioned again.</p>
 <p>The next piece of required data is the location of the Trees file.
 The Trees file is an RERConverge mainTrees object, which contains gene
 trees, as well as a master tree. This can be stored either as the input
 trees in a .txt file, or as a pre-processed .rds file. The scripts can
 process both, but a .rds file is recommended, as it loads far faster. In
-this walkthrough, we will use the <em>toytrees</em> installed with
-RERConverge as our Gene Tree data. I have included a .rds version of
-this file, for fast load times. It can be found
-at:<code>Data/toyTrees.rds</code></p>
-<p>If you wish to To view the contents of this file, use the readRDS
-function. <code>toyTrees = readRDS(&quot;Data/toyTrees.rds&quot;)</code> To find
-the names as they appear on the trees, that is stored in the object’s
-mastertrees’ tipvalues. If you used the above code, this can be printed
-with <code>toyTrees$masterTree$tip.label</code>.</p>
-<p>This pipeline has two main steps. These two steps are:</p>
+this walkthrough, we will use the <em>toytrees.rds</em> version of the
+toy data included RERConverge I have included in the Data folder as our
+MainTrees. If you wish to generate a MainTrees file from a folder of
+alignments, see the later walkthrough section.</p>
+<p>Go ahead and enter the location of the mainTrees file into the
+correct line in the control file now.</p>
+<p>The next set of required arguments are for the Tree Creation step. We
+will need to provide the filename of the spreadsheet with the phenotype
+data we are using. In this walkthrough, use the provided data at
+<code>Data/examplePhenotypeData.csv</code>. We will then need to provide
+the column names for the columns with the phenotype data, and the
+species names as they appear in the MainTrees file. To find these, open
+up the example data, and read the names of the relevant columns.</p>
+<p>Go ahead and enter the phenotype data file location, the phenotype
+column name, and tip column names into the control file now.</p>
+<p>The next set of arguments relates to the analysis we will be running.
+First, we need to specify if our phenotype is a binary, continuous
+(integer), or categorical (mulitple non-ordinal categories) phenotype.
+Based on the data in the example spreadsheet, select the correct style,
+and enter it into the control file. You can either use the full style
+name, or the abbreviation included in the ARGs’ description. If you want
+to check your work, look at the walkthrough control file.</p>
+<p>Next, we need to set the genesets we will be using for enrichment. We
+want to perform an analysis on genes, in addition to genesets, so we
+need to include <code>gene</code> within this argument. We will also use
+the very small example gene sets found in
+<code>Data/exampleGeneSet1.gmt</code> and
+<code>Data/exampleGeneSet2.gmt</code>, though they will not produce many
+(or possibly any!) results due to the small size of our toy data. Note
+that if no results are reported for a gene set, it is not included in
+the output files – this is a default RERConverge behavior this package
+has inherited. This pipeline is set up to be able to handle .gmt files
+that include genesets without results, and even .gmt files which produce
+no genesets with results, so it should be safe to include gene set files
+even if they are unlikely to produce any results.</p>
+<p>Include all three gene set values as a vector in the control file. If
+you want to check your work, look at the walkthrough control file.</p>
+<p>At this point, we already have the minimum required to run this
+pipeline on the demo phenotype. Make sure that you have saved your
+version of the control file, and then run
+<strong>ExecutePackage.R</strong>. You may want to run it line-by-line,
+to be able to more clearly read the messages in the console.</p>
+<p>Congratulations, you have completed a basic analysis using the
+pipeline! Go ahead and look at the results. You can do this by looking
+in the <code>Output</code> folder, and then navigating to the folder
+matching the analysis’ file prefix, in this case, <code>demo</code>.
+There are several subfolders in this folder, corresponding to each
+pairwise comparison between phenotypes, because we are using a
+categorical phenotype. The combined results of all of the pairwise
+analyses can be found in the <code>democombinedGeneResults.csv</code>
+file. Each pairwise comparison is marked by the first letters of the
+included phenotypes. For example, AF is Aquatic-Flying comparison. In
+addition, the omnibus results are included, and marked with a single
+O.</p>
+<p>We also have results for the gene sets we selected, in
+<code>democombinedGOResults-exampleGeneset1.csv</code> and
+<code>democombinedGOResults-exampleGeneset2.csv</code>. If you read the
+outputs from the console, you will note that no results were generated
+for exampleGeneSet1, so it produced an output with a dummy row, to
+prevent causing issues with later scripts. exampleGeneset2, however, did
+have results for one gene set, and those results can be found in the
+file.</p>
+<p>Note that all of the outputs have both .csv and .rds versions. The
+csv files are included to provide easily readable results, but the
+scripts only reference the much faster-loading (and more stable) .rds
+files. <strong>This means that any manual changes to the csv file will
+NOT affect processing by the pipeline.</strong></p>
+<p>The ARGs used in this section in other formats: Within an R Script:
+<code>args=c(&#39;r=Demo&#39;,&#39;m=Data/toyTrees.rds&#39;,&#39;a=g&#39;,&#39;td=Data/examplePhenotypeData.csv&#39;,&#39;tp=myPhenotype&#39;,&#39;tt=toytips&#39;,&#39;g=c(&quot;gene&quot;,&quot;Data/exampleGeneset1.gmt&quot;,&quot;Data/exampleGeneset2.gmt&quot;)&#39;)</code>
+Through Command line:
+<code>r=Demo m=Data/toyTrees.rds a=g td=Data/examplePhenotypeData.csv tp=myPhenotype tt=toytips g=c\(\&quot;gene\&quot;\,\&quot;Data/exampleGeneset1.gmt\&quot;\,\&quot;Data/exampleGeneset2.gmt\&quot;\)</code></p>
+</div>
+<div id="running-this-pipeline-beyond-the-basics" class="section level3">
+<h3>RUNNING THIS PIPELINE – Beyond the Basics</h3>
+<p>Now that you’ve completed a basic analysis using the pipeline, there
+are a few additional things we can do to improve the analysis, and
+introduce some additional functions.</p>
+<p>If you took a look at the generated phenotype tree, you’ll noticed
+that there’s only one semi-aquatic species in our data. That isn’t
+enough to have a convergent signal for that phenotype, so we probably
+should do something about it. One simple solution would be to remove it
+from the analysis. There are a few ways that could be done I will
+quickly list the ones we won’t be following in detail.</p>
 <ol style="list-style-type: decimal">
-<li><p>Phenotype Tree Generation</p></li>
-<li><p>Analysis</p></li>
+<li><p>Create a second phenotype column, and remove data value in for
+the platypus in that column (or set it to NA).</p></li>
+<li><p>Use a screenColumn (<code>ts</code> ARG), and include only
+species we have specified by giving them a value of 1 in the screen
+column in the analysis.</p></li>
+<li><p>Use the ‘nameOfCategory’ (<code>tc</code> ARG), and specify which
+categories we want included in the analysis, only using species with a
+phenotype value matching one of the specified categories.</p></li>
+<li><p>Use the Replace (<code>tr</code> ARG) to replace specific
+phenotype values (eg. “semi-Aquatic” and “Aquatic”) with a different
+value (eg. “inWater”).</p></li>
 </ol>
-<p>They are separated for a few reasons. Primarily, phenotype tree
-generation (and ancestral trait reconstruction) is the step that has the
-most inputs, has the most variance (due to potential differences in
-ancestral state reconstruction decisions), and is the most likely to be
-subject to errors (from either the user or input data). As such, it
-benefits the most from being checked manually, and potentially re-run to
-make changes before continuing with the analysis. Additionally, it both
-runs quickly and produces very small output files, and thus can easily
-be run locally.</p>
-<p>This pipeline has two main input data sources. They are:</p>
-<ol style="list-style-type: decimal">
-<li><p>Gene Trees (mainTrees object). This provides evolutionary rate
-data for species and genes.</p></li>
-<li><p>Phenotype Data. This is a spreadsheet with (at least) the
-species’ phenotype data, names as they appear in the gene trees, and
-scientific names.</p></li>
-</ol>
+<p>The fifth option, which we will cover in more detail, is to run an
+“merged” analysis, where we run two separate RERConverge analyses. In
+one of the two analyses, the two categories are considered separate
+phenotypes; in the second analysis, they are considered a single
+phenotype. This effectively creates an additional phenotype for pairwise
+comparisons, while preserving all information from the version where the
+phenotypes are considered distinct.</p>
+<p>We will do this using the <code>e</code> ARG to specify which
+phenotypes we want to combine (<code>SemiAquatic</code> and
+<code>Aquatic</code>). We will then use the <code>t</code> argument to
+specify the name of our new merged phenotype. We will use
+<code>WaterLiving</code>, so that it has a different first letter than
+the still-included ‘Aquatic’ phenotype. Go ahead and edit these ARGs in
+the control file. They are found in the Frequently Used Arguments
+section. Make sure that the <code>useControlFileCommonArgs</code> value
+is set to TRUE, or they won’t be processed.</p>
+<p>There are now two ways we can go about running this new analysis. The
+first would be to change the filePrefix, and save it completely
+separately from the original Demo analysis. However, because this is
+basically just an extension of our original analysis, we might want to
+just keep it in the same folder, and overwrite the first run. While this
+can be a common occurrence <strong>be conscious when re-running an
+analysis with the same fileprefix you have used before</strong>. To save
+resources, this package will re-use files generated by previous scripts.
+Why re-calculate the RERs, when we already have the RERs saved in the
+output folder? This can save time, but also means that if you make
+changes, they might not actually be utilized by the pipeline, because it
+loads from a pre-existing file instead of making a new one with the new
+settings. To prevent this, we will use the <code>forceUpdate</code> ARG
+(<code>f</code>). When it is set to TRUE, the scripts will always
+re-generate new data, even if old data already exists.</p>
+<p>To practice using that, let’s keep the file prefix the same, but
+change the forceUpdate ARG. Make the appropriate change to the control
+file now.</p>
+<p>With those changes made, make sure you have saved your changes,
+<strong>clear your R environment</strong>, and run ExecutePackage.R
+again. The ARGs used in this section in other formats: Within an R
+Script:
+<code>args=c(&#39;r=Demo&#39;,&#39;m=Data/toyTrees.rds&#39;,&#39;a=g&#39;,&#39;td=Data/examplePhenotypeData.csv&#39;,&#39;tp=myPhenotype&#39;,&#39;tt=toytips&#39;,&#39;g=c(&quot;gene&quot;,&quot;Data/exampleGeneset1.gmt&quot;,&quot;Data/exampleGeneset2.gmt&quot;)&#39;, &#39;e=c(&quot;SemiAquatic&quot;, &quot;Aquatic&quot;)&#39;,&#39;t=WaterLiving&#39;</code>
+Through Command line:
+<code>r=Demo m=Data/toyTrees.rds a=g td=Data/examplePhenotypeData.csv tp=myPhenotype tt=toytips g=c\(\&quot;gene\&quot;\,\&quot;Data/exampleGeneset1.gmt\&quot;\,\&quot;Data/exampleGeneset2.gmt\&quot;\) e=c\(\&quot;SemiAquatic\&quot;\, \&quot;Aquatic\&quot;\) t=WaterLiving</code></p>
 </div>
-<div id="running-the-pipeline-step-0-prepare-your-data." class="section level3">
-<h3>RUNNING THE PIPELINE – STEP 0: Prepare your data.</h3>
-<p>Data preparation for this pipeline is simple. You only need the file
-locations, and relevant column names. However, you do need the location
-of the two input files.</p>
-<p><strong>TREES FILE</strong></p>
-<p>The Trees file is an RERConverge mainTrees object, which contains
-gene trees, as well as a master tree. This can be stored either as the
-input trees in a .txt file, or as a pre-processed .rds file. The scripts
-can process both, but a .rds file is recommended, as it loads far
-faster. In this walkthrough, we will use the <em>toytrees</em> installed
-with RERConverge as our Gene Tree data. I have included a .rds version
-of this file, for fast load times. It can be found at:</p>
-<p><code>Data/toyTrees.rds</code></p>
-<p><strong>PHENOTYPE DATA</strong></p>
-<p>This pipeline can handle phenotype data from a .csv file with any
-column names, so long as the spreadsheet includes: 1) The phenotype data
-2) The species name as it appears in the gene trees and 3) The species’
-scientific name. You also need to know the name of the columns that
-information is stored in. The scripts have a few column names which they
-will check by default for that information, but if it is not one of
-those pre-sets, it will not be able to do species name conversion
-automatically. This will not affect the results, other than not
-displaying common names on trees.</p>
-<p>In this walkthrough, I have provided example data, which can be found
-at <em>examplePhenotypeData.csv</em> in the <em>Data</em> folder.</p>
-<p><code>Data/examplePhenotypeData.csv</code></p>
-</div>
-<div id="running-the-pipeline-step-1-make-a-phenotype-tree" class="section level3">
-<h3>RUNNING THE PIPELINE – STEP 1: MAKE A PHENOTYPE TREE</h3>
-<p>In this tutorial, we will be creating a categorical phenotype tree.
-For a binary or continuous phenotype, use MakeContinousPhenotypeTree.R
-or MakeBinaryPhenotypeTree.R, and their respective arguments,
-instead.</p>
-<p>The first step is to open up the relevant script. In this case,
-<strong>MakeCategoricalPhenotypeTree.R</strong>. Near the top of the
-script, you will find a list of ARGs for that script, and descriptions
-for them. In this case, that is as follows:</p>
-<pre><code># - Command arguments list
-# - required -
-# r = filePrefix                                         This is a prefix used to organize and separate files by analysis run. Always required. 
-# v = &lt;T or F&gt;                                           This prefix is used to force the regeneration of the script&#39;s output, even if the files already exist. Not required, not always used.
-# m = mainTreeFilename.txt or .rds                       This sets the location of the maintrees file
-# d = spreadSheetFilename.csv                            This sets the spreadsheet to read the data from 
-# a = &quot;annotCollumn&quot;                                     This is the column with the phenotype information
-# n = &quot;nameColumn&quot;                                       This sets the column with the tip names as they appear in the maintrees file. 
-# c = &lt;c(&quot;nameOfCategory1&quot;,&quot;nameOfCategory2&quot;)&gt;            This is the list of category names, include ALL categories to be included (even those merged later)
-# - optional - 
-# u = list(c(&quot;replace1&quot;, &quot;with1&quot;),c(&quot;replace2, with2&quot;))
-# o = list(c(&quot;phenotype1&quot;, &quot;intophen1&quot;), c(&quot;2&quot;, &quot;i2&quot;))   This causes combination phenotypes to be merged into the second phenotype, but does not replace standalone phenotypes
-# s = &quot;screenCollumn&quot;                                    This is a collumn which must have a value of 1 for the species to be included. 
-# t = &lt;ER or SYM or ARD&gt;                                 This sets the model type used to estimate ancestral branches 
-# g = &quot;ancestralTrait&quot;                                   This can be used to set all non-terminal branches to this category. Use be one of the categories in the list. 
-# b = c( &quot;colors&quot;, &quot;in &quot;,&quot;the&quot;, &quot;palette&quot;)               This sets the color palette used in the tree graphs. 
-# - pruning - 
-# z = &lt;minimum branch length&gt;                            This sets the minimum branch length for terminal branches in the master tree. Branches shorter than this will be removed. 
-# x = &quot;pruningPrefrenceColumn&quot;                           This sets a column, where if the value is 1, the tip will be preferentially kept. If the value is TRUE, the tip will never be pruned.
-# y = &quot;c(&#39;unprunedtip1&#39;, &#39;unprunedtip2&#39;)&quot;                This allows you to add a list of specific tips to not be dropped during pruning. Must use the tip name, not common name. 
-# p = &quot;c(&#39;prunedtip1&#39;, &#39;prunedtip2&#39;)&quot;                    This allows you to manually specify additional branches to be pruned
-# l = &lt;T or F&gt;                                           DO NOT USE UNLESS SPECIFIED -- This determines if the liam infrence nodes should be added 
-# e = &lt;T or F&gt;                                           This sets if alternate species sets should be created. </code></pre>
-<p>For this example, we will be using a file prefix of
-<em>walkthroughExample</em>. We also won’t need to change any of the
-optional, or pruning arguments. However, we will turn “alternate species
-set generation” to ON, to demonstrate those functions. Alternate species
-sets are only different from the main analysis if pruning was performed,
-but having (identical) alternates will allow for demonstration of the
-alternate scripts.</p>
-<p>The <em>forceupdate</em> ARG is useful when debugging, or redoing an
-analysis, to make sure that your changes are saved. However, it’s best
-to leave it off most of the time, as it will allow the scripts to run
-much faster by reusing work from previous scripts (or previous
-iterations of the same script).</p>
-<p><strong>With that information, see how many of the ARGs you can
-figure out on your own.</strong></p>
-<pre><code>
-
-
-
-
-
-
-
-This space left intentionally blank. 
-
-
-
-
-
-
-
-
-</code></pre>
-<p>Here is a list of the ARGs that we will be using:</p>
-<pre><code>filePrefix: r=walkthroughExample 
-forceUpdate: v=F
-mainTreesFilename: m=Data/toyTrees.rds
-spreadsheetName: d=Data/examplePhenotypeData.csv
-annotColumn: a=myPhenotype
-nameColumn: n=toyTips
-categories: c=c(&quot;Land&quot;, &quot;Aquatic&quot;, &quot;Flying&quot;, &quot;SemiAquatic&quot;)</code></pre>
-<p>Here are those ARGs organized to be run locally:</p>
-<p><code>args = c(&#39;r=walkthroughExample&#39;, &#39;v=F&#39;, &#39;m=Data/toyTrees.rds&#39;, &#39;d=Data/examplePhenotypeData.csv&#39;, &#39;a=myPhenotype&#39;, &#39;n=toyTips&#39;, &#39;c=c(&quot;Land&quot;, &quot;Aquatic&quot;, &quot;Flying&quot;, &quot;SemiAquatic&quot;)&#39;)</code></p>
-<p>If we wanted, we could use that set of ARGs to run a generate a
-phenotype tree. However, it seems like there’s only one semiAquatic
-species in our data. That is too few species to provide meaningful
-signal, so lets make a new set of ARGs which combines the SemiAquatic
-species into the Aquatic category.</p>
-<p>The ARG to do that is as follows:</p>
-<pre><code>mergedCategories: u=list(c(&quot;SemiAquatic&quot;, &quot;AnyAquatic&quot;), c(&quot;Aquatic&quot;, &quot;AnyAquatic&quot;))</code></pre>
-<p>To an updated set of ARGs is:</p>
-<p><code>args = c(&#39;r=walkthroughExample&#39;, &#39;v=F&#39;, &#39;m=Data/toyTrees.rds&#39;, &#39;d=Data/examplePhenotypeData.csv&#39;, &#39;a=myPhenotype&#39;, &#39;n=toyTips&#39;, &#39;c=c(&quot;Land&quot;, &quot;Aquatic&quot;, &quot;Flying&quot;, &quot;SemiAquatic&quot;)&#39;, &#39;u=list(c(&quot;SemiAquatic&quot;, &quot;AnyAquatic&quot;), c(&quot;Aquatic&quot;, &quot;AnyAquatic&quot;))&#39;)</code></p>
-<p>Open <strong>MakeCategoricalPhenotypeTree.R</strong>, and run the
-script using that arg set. You can either copy the args in at the top of
-the script, run the code in this window (saving it in the environment),
-or run it in the console. When running the code locally, <strong>if you
-are not using RStudio</strong> make sure to <strong>NOT run the
-<code>clusterRun = T</code> line</strong>! This sets if the script
-should look for ARGs inside the args variable we just made, or as inputs
-from a command line launch. It uses detection of an Rstudio environment
-as a proxy from being run locally, so if you are not using RStudio, it
-will run that line by default, so it is run when the code is executed on
-a cluster. This means you will either need to comment out that line
-before executing the full script, or run the script line-by-line (by
-holding shift+enter) on every line following the
-<code>clusterRun = T</code> line. Also, make sure to not overwrite your
-<code>args</code> with a line of <code>args</code> inside the
-script!</p>
-<p>Once the script has completed, go to the analysis’ output folder (in
-this case, <em>Output/walkthroughExample</em>), and look at the new
-categorical tree you have created. Confirm that it is correct –
-including ancestral state inferences – then continue to the next
-step.</p>
-</div>
-<div id="running-the-pipeline-step-2-run-the-analyses" class="section level3">
-<h3>RUNNING THE PIPELINE – STEP 2: RUN THE ANALYSES</h3>
-<p>All of the remaining analysis scripts can use the same set of ARGs.
-This is done intentionally, so that they can all be submitted to the
-cluster at once, with one shared ARGs set. shell scripts to launch the
-scripts on a cluster will vary by cluster, but an example can be found
-at <em>Src/Loc/Dev/FullRunMark2.sh</em>.</p>
-<p>The order to run the scripts are as follows:</p>
-<pre><code>RunRERAndCorrelation.R
-(Optional) RunMergedAnalysis.R
-EnrichmentAnalysisNew.R
-CategoricalCombinePairwiseResults.R
-
-
-ProcessAlternates.R
-RunAlternateEnrichments.R
-CombineAlternates.R
-AddAlternatesToCombinations.R</code></pre>
-<p>The Alternate scripts are used to run analyses on alternative species
-sets. If you try to run them locally (or without an ‘i’ argument), they
-will attempt to complete on each alternate in sequence. While this
-works, it is <strong>strongly not advised</strong>, because run times
-can exceed days in length. Instead, run these scripts multiple times,
-each with a distinct ‘i’ ARG. An example of how to do this on a cluster
-can be found in <em>Src/Loc/Dev/FullRunMk3.sh</em>. Using a cluster is
-strongly advised if using alternate species sets.</p>
-<p>Here is a complied list of ARGs for the analysis scripts.</p>
-<pre><code>---------------------------------------------------------------------
-# --- Merged Argument IDs  --- 
-# --------------------------------------------------------------------
-#Core arguments, must be supplied
-# r = filePrefix                                                                REQUIRED: This is a prefix used to organize and separate files by analysis run. Always required. 
-# v = &lt;T or F&gt;                                                                  This prefix is used to force the regeneration of the script&#39;s output, even if the files already exist. Not required, not always used.
-# m = mainTreeFilename.txt or .rds                                              This sets the location of the maintrees file
-# p = &lt;T or F or C or A&gt;                                                        This sets if the code should use permulated or unpermulated values. If set to &quot;C&quot; or &quot;A&quot;, will use permulations for categorical values, which are stored in the main file. If set to &quot;A&quot;, it will add permulations data, but use the unpermulationed data for significance. 
-# g = gmtFileLocation.gmt                                                       This is the location of the main gmt file
-# a = &lt; [&quot;b&quot; or &quot;binary&quot;] or [&quot;c&quot; or &quot;continuous&quot;] or [&quot;g&quot; or &quot;categorical&quot;]&gt;   This prefix is used to set the type of phenotype being supplied; it will detect automatically if not specified.
-
-
-
-#Optional arguments, can typically self-determine if not specified
-# s = &quot;subdirectoryName&quot;                                                        This is used to specify subdirectory(s) for the analysis to be run in. Primarily used for the components of categorical results. 
-# n = &lt; &quot;diff&quot; or &quot;mean&quot; or &quot;last&quot; &gt;                                            This is used for continuous traits, to determine if the metic should be the difference between the nodes (diff), the mean(mean of the two nodes), or last(the downstream value). Note that Mean and Last are not phylogenetically independent, and do not have downstream processing. 
-# l = &lt;min.sp value&gt;                                                            This sets the min.sp value to be used in the correlation. 
-# w = saveData                                                                  This sets if the data should be saved, potentially overwriting old combinations
-# c = significance cutoff                                                       This sets the cutoff for inclusion in the significant columns
-# e = c(&quot;phenotypes&quot;, &quot;to&quot;, &quot;merge)                                             This sets which phenotype should be combined into a single phenotype in a merged analysis. 
-# t = c(&quot;nameOfMergedPhenotype&quot;)                                                This sets the name of the now merged phenotype
-
-
-
-#Overrides, which break from the normal flow and should only be used during manual runs or debugging. 
-# f = speciesFilterText                                                         OPTIONAL OVERRIDE: This can be used to manually specify a species filer; leave blank for automatic
-# u = phenotypeTreeFilename.txt or .rds                                         OPTIONAL OVERRIDE: This can be used to manually override the phenotype tree being used. For continuous analyses, this is the location of the trait vector.
-# y = &quot;correlationFileOverride.rds&quot;                                             This can be used to manually set the correlation file. Used primarily to target pairwise comparisons of categorical phenotypes.
-# z = &quot;permulationPvalueFileLocation.rds&quot;                                       This is a manual override to specify the script use a specific Permulation p-value file.</code></pre>
-<p>As before, we will not need to alter any of the optional ARGs, or any
-of the override ARGs. However, I will describe the function of a few
-notable ones: The <code>s</code> ARG can be used to run the script on
-only a portion of subdirectories (For example, to some pairwise
-analyses, but not others; or giving a list of all of the output
-directories if you have manually placed other directories in the
-analysis’ output folder; etc.). However, we will want to run the
-analyses on all of the pairwise comparisons, so it can be left
-undefined.</p>
-<p>The <code>e</code> and <code>t</code> arguments can be used to have
-the script run two versions of the analysis: one with all of the
-categories as separate phenotypes, and a second where some are merged
-into a single phenotype. For example, having “Vertivory”, “Invertivory”
-(separate), and “Combined Predators” (merged) within a single analysis.
-We could have, for example, used this on SemiAquatic and Aquatic,
-instead of combining them during tree creation.</p>
-<p>For the required arguments, several are shared with our phenotype
-tree creation:</p>
-<pre><code>filePrefix: r=walkthroughExample
-forceUpdate: v=F
-mainTreesFilename: m=Data/toyTrees.rds</code></pre>
-<p>The remaining required arguments can be described as follows:
-Permulations are beyond the scope of this walkthrough, so we will not be
-using them. Because this defaults to “FALSE”, we could leave it
-unspecified, but for this example, please specify the value. We are
-performing a categorical analysis, so the phenotype type should be set
-to ‘g’. Finally, as mentioned above, this example will be run using the
-“gene”, “exampleGeneSet1”, and “exampleGeneSet2” gene sets. The “gene”
-geneset tells the combination scripts to run on gene values, rather than
-a gene set, and thus does not require a .gmt file. It can be included
-as-is within the argument. The other two gene sets need a full file
-path. They have been included in the data folder, as
-<em>exampleGeneSet1.gmt</em> and <em>exampleGeneSet2.gmt</em></p>
-<p><strong>With that information, see how many of the ARGs you can
-figure out on your own.</strong></p>
-<pre><code>
-
-
-
-
-
-
-
-
-
-This space left intentionally blank. 
-
-
-
-
-
-
-
-
-
-
-</code></pre>
-<p>The remaining require ARGs are as follows:</p>
-<pre><code>permulations: p=F
-analysisType: a=g
-gmt files: g=c(&quot;gene&quot;, &quot;Data/exampleGeneSet1.gmt&quot;, &quot;Data/exampleGeneSet2.gmt&quot;)</code></pre>
-<p>A full ARGs set, formatted to be run locally, is as follows:</p>
-<p><code>args = c(&#39;r=walkthroughExample&#39;, &#39;v=F&#39;, &#39;m=Data/toyTrees.rds&#39;, &#39;p=F&#39;, &#39;a=g&#39;, &#39;g=c(&quot;gene&quot;, &quot;Data/exampleGeneSet1.gmt&quot;, &quot;Data/exampleGeneSet2.gmt&quot;)&#39;)</code></p>
-<p>Open <strong>RunRERAndCorrelation.R</strong>, and run that script
-using the above ARGs. Once that is complete, you will have RER results
-in the analysis’ output folder. Because we are not running a merged
-analysis, that script can be skipped. Open
-<strong>EnrichmentAnalysisNew.R</strong>, and run it using the same
-args. It should run three times in total, once for each specific gene
-set (including “gene”). Finally, open and run
-<strong>CategoricalCombinePairwiseResults.R</strong>. When that script
-completes, you can find the combined outputs in the top folder of the
-analysis’ output. Go ahead and look through both the gene and gene set
-results!</p>
+<div id="running-this-pipeline-automatic-pruning-and-alternate-species-sets" class="section level3">
+<h3>RUNNING THIS PIPELINE – Automatic Pruning, and Alternate Species
+Sets</h3>
+<p>This pipeline is capable of automatically pruning a large data set to
+remove short branches from within the tree. When using this function, it
+is also able to automatically generate alternative species sets, where a
+different set of species are dropped instead. This can be used to assist
+either with validating robustness to pruning decisions, or assessing
+robustness to the exclusion of specific species.</p>
+<p>To activate automatic pruning, use the PruningCutoff <code>pc</code>
+ARG to set the minimum branch length that should be kept on the tree. If
+you would like to manually prune specific species <code>pm</code>, or
+manually prevent specific species from being pruned <code>ps</code> you
+can provide a list of tip names on the tree as the relevant ARG.
+<strong>Note that these manual exceptions are NOT considered by
+alternate species selection</strong>. If the tree is pruned, a pdf of
+which branches have been removed will be generated for review.</p>
+<p>If you are pruning the tree, you can then also generate alternate
+species sets. These alternate species sets will have an equal number of
+species from each phenotype category as the pruned tree from the primary
+analysis, but these species will be randomly selected, while having a
+similar number of short branches. This essentially attempts to mimic
+selecting the other species when removing one of the two species at the
+fork leading to a short branch. The alternates do allow for an increased
+number of short branches (1.5 times the primary pruned tree), to allow
+some variation in species selection. To activate alternate species
+generation, set the <code>tl</code> ARG to TRUE. To set the number of
+generated alternates, use the <code>ta</code> ARG. Note that each
+alternate must essentially run the entire pipeline an additional time,
+so when running locally, it is best to not use a large number. For this
+walkthrough, we will use 5. <strong>In actual practice, we suggest using
+a super computing cluster, and generating ~100 alternate species
+sets.</strong></p>
+<p>Make the relevant changes to the control file now. For this
+walkthrough, activate the alternate generation without actually
+activating pruning.</p>
+<p>When generating alternates, the ExecutePackage.R script will run an
+additional set of scripts to process the to run analyses on alternative
+species sets. They are designed to be run in parallel on multiple
+compute nodes on a supercomputing cluster, with the <code>i</code> ARG
+used to specify which alternate species set is being processed. If you
+try to run them without an ‘i’ argument, they will attempt to complete
+on each alternate in sequence. While this works, it is <strong>strongly
+not advised</strong>, because run times can exceed days in length on
+true data sets. A local computer can be used to run the script multiple
+times with different <code>i</code> ARGs, but running in parallel on a
+cluster is strongly advised.</p>
+<p>In this walkthrough, because we are using much smaller toy data and
+only 5 alternates, they will complete in a reasonable amount of time.
+Because of the exceedingly long run times on a local machine when using
+true data, the scripts will default to aborting if they detect they are
+being run to process all alternates in sequence on a local machine. To
+override this, set the <code>i</code> ARG to “all”.</p>
+<p>Make the relevant changes to the control file now. If you want to
+save time by preventing the script from re-generating the results from
+the main analysis, feel free to set the <code>f</code> ARG to FALSE.
+Now, <strong>clean your R environemnt</strong>, and run ExecutePackage.R
+again.</p>
+<p>The ARGs used in this section in other formats: Within an R Script:
+<code>args=c(&#39;r=Demo&#39;,&#39;m=Data/toyTrees.rds&#39;,&#39;a=g&#39;,&#39;td=Data/examplePhenotypeData.csv&#39;,&#39;tp=myPhenotype&#39;,&#39;tt=toytips&#39;,&#39;g=c(&quot;gene&quot;,&quot;Data/exampleGeneset1.gmt&quot;,&quot;Data/exampleGeneset2.gmt&quot;)&#39;, &#39;e=c(&quot;SemiAquatic&quot;, &quot;Aquatic&quot;)&#39;,&#39;t=WaterLiving&#39;, &#39;tl=T&#39;, &#39;ta=5&#39;, &#39;i=all&#39;</code>
+Through Command line:
+<code>r=Demo m=Data/toyTrees.rds a=g td=Data/examplePhenotypeData.csv tp=myPhenotype tt=toytips g=c\(\&quot;gene\&quot;\,\&quot;Data/exampleGeneset1.gmt\&quot;\,\&quot;Data/exampleGeneset2.gmt\&quot;\) e=c\(\&quot;SemiAquatic\&quot;\, \&quot;Aquatic\&quot;\) t=WaterLiving tl=T ta=5 i=all</code></p>
+<p>Congratulations, you have completed this walkthrough, and are ready
+to use the pipeline to run new analyses! For more information on all of
+the functions, settings, and ARGs available in this pipeline, read the
+ARG descriptions in the individual scripts, or in
+<strong>Src/Reu/ArgumentImport.R</strong>.</p>
 </div>
 </div>
 </div>
