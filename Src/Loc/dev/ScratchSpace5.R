@@ -125,9 +125,17 @@ alignFile
 
 alignmentFolder = "Results"
 
+treeFile = read.tree("../ClusterMiscScripts/ClusterMiscScripts/Data/ZoonomiaMasterTreeScientific.tree")
+togaTree = read.tree("data/TogaTree.nwk")
 
 file1 = read.FASTA(paste0("Results/",fileList[1]))
 file1 = read_fasta(paste0("Results/",fileList[1]))
+
+mainTrees = readRDS("Data/zoonomiaAllMammalsTrees.rds")
+
+guideTreeFilename = "Results/ZoonomiaGuideTree.tree"
+guideTree = mainTrees$masterTree
+write.tree(guideTree, guideTreeFilename)
 
 #---------------------------------------------------------------------
 # --- working on wynn gene file  --- 

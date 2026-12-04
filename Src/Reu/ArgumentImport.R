@@ -1131,6 +1131,33 @@ failureCode = NULL
 
 readArg(Index, OutputVariable, successCode, failureCode, onlyIfUsed = T)
 
+# --- 
+#Argument: addMasterTree
+#Description: 
+#   [am = addMasterTree <T or F> ]
+#   [This sets if the master tree should be included in the combined trees file ]
+#Scripts: 
+#   [MergePhangornToMainTrees.R]
+Index = 'am'
+OutputVariable = "addMasterTree"
+successCode = NULL
+failureCode = NULL
+
+readArg(Index, OutputVariable, successCode, failureCode, onlyIfUsed = T)
+
+# --- 
+#Argument: runWithExtantTrees
+#Description: 
+#   [av = runWithExtantTrees <T or F>  ]
+#   [This forces the script to run on however many trees are available, instead of waiting for all genetrees to be generated. ]
+#Scripts: 
+#   [MergePhangornToMainTrees.R]
+Index = 'av'
+OutputVariable = "runWithExtantTrees"
+successCode = NULL
+failureCode = NULL
+
+readArg(Index, OutputVariable, successCode, failureCode, onlyIfUsed = T)
 
 
 

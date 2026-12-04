@@ -1,5 +1,5 @@
 controlFileLocation = "controlFile.R"
-controlFileLocation = "Src/Loc/Dev/controlFile-WalkthroughExample.R"
+#controlFileLocation = "Src/Loc/Dev/controlFile-WalkthroughExample.R"
 mainDirectoryName = "RunRERBinaryMT"
 currentdirectory = getwd()
 if(basename(currentdirectory) != mainDirectoryName){
@@ -114,6 +114,7 @@ loadLibraries = function(returnClusterRun = T, install = F, useVisualizePackages
       #Main additional scripts
       source("Src/Reu/ZonomNameConvertVectorCommon.R")
       source("Src/Reu/trimGmtFilenameToSetname.R")
+      source("Src/Reu/stopWithReport.R")
       
       #conditional Scripts:
       {
