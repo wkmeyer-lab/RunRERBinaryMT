@@ -137,6 +137,32 @@ loadLibraries() # Note that this library load includes cluster run detection.
 #-------------------------------
 }
 
+#---------------------------------------------------------------------
+# --- Combined MainTree Creation Args  --- 
+# --------------------------------------------------------------------
+{ # This bracket allows this code to be collapsed in Rstudio; it serves no code purpose. 
+#-------------------------------
+# --- Command arguments list ---
+# - Required - 
+# r = filePrefix                                                                REQUIRED: This is a prefix used to organize and separate files by analysis run. For this script, it sets the folder name of the temporary single-gene files.  Always required. 
+  
+# - Required, Defaults likely acceptable -
+# f = forceUpdate <T or F>                                                      This prefix is used to force the regeneration of the script's output, even if the files already exist. Not required, not always used.
+# af = filePath/ToAlignment/Folder                                              This is used to direct the script to the folder containing the alignments
+# ad = DataType <"DNA" | "AA">                                                  This is used to specify the type of alignment being supplied, instead of using automatic detection
+# am = modelUsed <"GTR" | "LG" | >                                              This is used to specify the transisition model used in the inference. 
+# ao = path/To/Output/Location                                                  This is used to supply the location of the final output MainTrees file
+  
+# - Optional -
+# h = <T>                                                                       This ARG causes the script to return its ARG list, instead of running the script. 
+# ag = path/To/Guide/Tree/File                                                  This is used to supply the script with a guide tree to provide a specific topolgy for the generated master tree. 
+# af = path/To/Filter/File.txt                                                  This is used to supply a file which limits the tree to only genes included in the filter file
+# ai = geneFilesToProcess<integer | c(Vector, Of, Integers)                     This is used to specify which genes this instance of the estimate script should run on
+# - Overrides - 
+# --- End arguments list ---
+#-------------------------------
+}
+
 
 #This function is used to import and arg, and is shared across all imports. 
 readArg = function(index, outputVariable = NULL, 
@@ -988,14 +1014,14 @@ failureCode = 'stop("An outgroup is required, specify outgroup species")'
 readArg(Index, OutputVariable, successCode, failureCode, onlyIfUsed = T)
 
 # --- 
-#Argument: FRAMEWORK
+#Argument: Permulation Combination Patience 
 #Description: 
-#   []
-#   []
+#   [pp = waitForAllInputFiles <T or F>]
+#   [This value sets if the script should wait for missing files to be generated (useful if submitted at the same time as the generation scripts), or skip missing files (Useful to allow combination of whatever is present)]
 #Scripts: 
-#   []
-Index = 'index'
-OutputVariable = "outVar"
+#   [CategoricalPermulationsCombineAndCalculatePValue.R]
+Index = 'pp'
+OutputVariable = "waitForAllInputs"
 successCode = NULL
 failureCode = NULL
 
@@ -1003,6 +1029,107 @@ readArg(Index, OutputVariable, successCode, failureCode, onlyIfUsed = T)
 
 
 
+
+
+# --- MainTrees Generation  ---
+
+# --- 
+#Argument: Alignment Folder Filepath
+#Description: 
+#   [af = filePath/ToAlignment/Folder]
+#   [This is used to direct the script to the folder containing the alignments]
+#Scripts: 
+#   [MakePhangornParrallel.R]
+Index = 'af'
+OutputVariable = "alignmentFolder"
+successCode = NULL
+failureCode = NULL
+
+readArg(Index, OutputVariable, successCode, failureCode, onlyIfUsed = T)
+
+# --- 
+#Argument: Alignment Data Type
+#Description: 
+#   [ad = DataType <"DNA" | "AA">   ]
+#   [This is used to specify the type of alignment being supplied, instead of using automatic detection]
+#Scripts: 
+#   [MakePhangornParrallel.R]
+Index = 'ad'
+OutputVariable = "dataType"
+successCode = NULL
+failureCode = NULL
+
+readArg(Index, OutputVariable, successCode, failureCode, onlyIfUsed = T)
+
+# --- 
+#Argument: Alignment Data Model
+#Description: 
+#   [am = modelUsed <"GTR" | "LG" | > ]
+#   [This is used to specify the transition model used in the inference. ]
+#Scripts: 
+#   [MakePhangornParrallel.R]
+Index = 'am'
+OutputVariable = "modelType"
+successCode = NULL
+failureCode = NULL
+
+readArg(Index, OutputVariable, successCode, failureCode, onlyIfUsed = T)
+
+# --- 
+#Argument: MainTrees OUtput Location
+#Description: 
+#   [ao = path/To/Output/Location ]
+#   [This is used to supply the location of the final output MainTrees file]
+#Scripts: 
+#   [MakePhangornParrallel.R]
+Index = 'ao'
+OutputVariable = "outputFileLocation"
+successCode = NULL
+failureCode = NULL
+
+readArg(Index, OutputVariable, successCode, failureCode, onlyIfUsed = T)
+
+# --- 
+#Argument: Alignment Guide File Location
+#Description: 
+#   [ag = path/To/Guide/Tree/File]
+#   [This is used to supply the script with a guide tree to provide a specific topolgy for the generated master tree. ]
+#Scripts: 
+#   [MakePhangornParrallel.R]
+Index = 'ag'
+OutputVariable = "guideFileLocation"
+successCode = NULL
+failureCode = NULL
+
+readArg(Index, OutputVariable, successCode, failureCode, onlyIfUsed = T)
+
+# --- 
+#Argument: Alignment Filter File Location
+#Description: 
+#   [al = path/To/Filter/File.txt ]
+#   [This is used to supply a file which limits the tree to only genes included in the filter filer]
+#Scripts: 
+#   [MakePhangornParrallel.R]
+Index = 'al'
+OutputVariable = "filterFileLocation"
+successCode = NULL
+failureCode = NULL
+
+readArg(Index, OutputVariable, successCode, failureCode, onlyIfUsed = T)
+
+# --- 
+#Argument: Alignment Files To Process
+#Description: 
+#   [ai = geneFilesToProcess<integer | c(Vector, Of, Integers)]
+#   [This is used to specify which genes this instance of the estimate script should run on]
+#Scripts: 
+#   [MakePhangornParrallel.R]
+Index = 'ai'
+OutputVariable = "filesToProcess"
+successCode = NULL
+failureCode = NULL
+
+readArg(Index, OutputVariable, successCode, failureCode, onlyIfUsed = T)
 
 
 

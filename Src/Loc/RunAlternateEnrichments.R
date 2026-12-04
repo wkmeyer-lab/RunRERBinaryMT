@@ -70,11 +70,17 @@ source("Src/Reu/StandardizedStartupCode.R") #This runs the standardized code blo
   
   geneSets = geneSets[-which(geneSets %in% validGeneArguments)]
   
+  #This is only used to determine if ProcessAlternates is running a merged analysis for input waiting. This generates the variable if it wasn't already generated.
+  toMerge = NULL
+  runMerge= F
+
 }
 
 # ---- Make required adjustments to run on alternates properly ---- 
 
-alternateSets = readRDS(paste0("Output/",filePrefix,"/", filePrefix, "AlternatePruningSpecies.rds"))
+alternateSetFileLocation = paste0(outputFolderName, filePrefix, "AlternatePruningSpecies.rds")
+waitForInputFiles(alternateSetFileLocation)
+alternateSets = readRDS(alternateSetFileLocation)
 
 mainOutputFolderName = outputFolderName
 primaryFilePrefix = filePrefix
@@ -93,11 +99,18 @@ for(alternateIndex in usedAlternates){
   alternateFilePrefix = paste0("/Alternates/Alternate", alternateIndex)
   filePrefix = paste0("Alternate", alternateIndex, primaryFilePrefix)
   outputFolderName = paste0(mainOutputFolderName, "Alternates/")
-
+  
+  if(runMerge){
+    processAlternatesOutputFile = paste(outputFolderName, filePrefix, "MergedPairwiseCorrelationFile", sep= "")
+  }else{
+    processAlternatesOutputFile = paste(outputFolderName, filePrefix, "PairwiseCorrelationFile", sep= "")
+  }
+  waitForInputFiles(processAlternatesOutputFile)
+  
   
   alreadyBlockingArgImports = exists("NoArgUpdate")
   if(!alreadyBlockingArgImports){NoArgUpdate = "Exists"}
-  CurrentScript = paste("ProcessAlternates", currentSet, "-> RunEnrichmentAnalysis.R")
+  CurrentScript = paste("RunAlternateEnrichments.R", currentSet, "-> RunEnrichmentAnalysis.R")
   source("Src/Loc/RunEnrichmentAnalysis.R")
   
   if(!alreadyBlockingArgImports){rm(NoArgUpdate)}

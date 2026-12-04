@@ -86,16 +86,20 @@ for(j in 1:length(geneSets)){
   if(isGene){
     #Read in the files
     combinedDataFilename = paste0(outputFolderName, filePrefix, "combinedGeneResults.rds")
+    waitForInputFiles(combinedDataFilename)
     combinedData = readRDS(combinedDataFilename)
     
     alternatesFilename = paste0(outputFolderName, filePrefix, "AlternatesCombinedCorrelations.rds")
+    waitForInputFiles(alternatesFilename)
     alternatesData = readRDS(alternatesFilename)
     
   }else{
     combinedGODataFilename = paste0(outputFolderName, filePrefix, "combinedGOResults-", geneSet, ".csv")
+    waitForInputFiles(combinedGODataFilename)
     combinedData = read.csv(combinedGODataFilename, row.names = 1, check.names = F)
     
     alternatesFilename = paste0(outputFolderName, filePrefix, "AlternatesCombinedEnrichments-" , geneSet, ".rds")
+    waitForInputFiles(alternatesFilename)
     alternatesData = readRDS(alternatesFilename)
     
     

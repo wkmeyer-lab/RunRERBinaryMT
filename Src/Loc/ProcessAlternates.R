@@ -75,8 +75,9 @@ if(file_ext(mainTreesLocation) == "rds"){
 }
 
 # ---- Make required adjustments to run on alternates properly ---- 
-
-alternateSets = readRDS(paste0(outputFolderName, filePrefix, "AlternatePruningSpecies.rds"))
+alternateSetFileLocation = paste0(outputFolderName, filePrefix, "AlternatePruningSpecies.rds")
+waitForInputFiles(alternateSetFileLocation)
+alternateSets = readRDS(alternateSetFileLocation)
 
 outputFolderName = paste0(outputFolderName, "Alternates/")
 primaryFilePrefix = filePrefix

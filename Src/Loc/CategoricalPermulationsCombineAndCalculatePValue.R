@@ -27,6 +27,7 @@ source("Src/Reu/CategoricalPermulationsParallelFunctions.R")
 # b = Metacombination <T or F>                This is used to set if the script is being run to combine previous combinations. Called "metacombination". Used for parrallelization. 
 # d = CalculatePValue <T or F>                This value determines whether or not to calculate the pValues.
 # v = onlyCalulateValue <T or F>              This value is used to run only the p value calculation, and not the combination. 
+# pp = waitForAllInputFiles <T or F>          This value sets if the script should wait for missing files to be generated (useful if submitted at the same time as the generation scripts), or skip missing files (Useful to allow combination of whatever is present)
 # - Overrides - 
 # y = "PermulationPrefix"                     This is used to add a prefix (eg. FastPruned) to permulations if present in the filename.
 
@@ -57,6 +58,7 @@ source("Src/Reu/StandardizedStartupCode.R") #This runs the standardized code blo
   calulateValue = TRUE
   onlyCalulateValue = FALSE
   permulationPrefix = NULL
+  waitForAllInputs = T
   
   #Load from args 
   source("Src/Reu/ArgumentImport.R")
@@ -81,6 +83,7 @@ if(!onlyCalulateValue){
       # - First permulation file
       firstPermLoadStart = Sys.time()
       firstPermulationsFilename = paste(basePermulationsFilename, startValue, ".rds", sep="")
+      waitForInputFiles(firstPermulationsFilename)
       firstPermulationsData = readRDS(firstPermulationsFilename)
       
       firstPermLoadEnd = Sys.time()
@@ -101,9 +104,11 @@ if(!onlyCalulateValue){
           tryCatch({
             message(i)
             iteratingPermulationsFilename = paste(basePermulationsFilename, i, ".rds", sep="")
+            if(waitForAllInputs){waitForInputFiles(iteratingPermulationsFilename)}
             
             if(file.exists(iteratingPermulationsFilename)){                             #This check allows it to function even if the start+numberOfPermulations is larger than the actual number of permulation files, or a file is missing.
               iteratingPermulationStart = Sys.time()
+              
               
               iteratingPermulationsData = readRDS(iteratingPermulationsFilename)
               iteratingPermulationLoadEnd= Sys.time()
@@ -161,6 +166,7 @@ if(!onlyCalulateValue){
     # - First permulation file
     firstPermLoadStart = Sys.time()
     firstPermulationsFilename = paste(basePermulationsFilename, startValue, ".rds", sep="")
+    waitForInputFiles(firstPermulationsFilename)
     firstPermulationsData = readRDS(firstPermulationsFilename)
     
     firstPermLoadEnd = Sys.time()
@@ -181,6 +187,7 @@ if(!onlyCalulateValue){
         tryCatch({
           message(i)
           iteratingPermulationsFilename = paste(basePermulationsFilename, i, ".rds", sep="")
+          if(waitForAllInputs){waitForInputFiles(iteratingPermulationsFilename)}
           
           if(file.exists(iteratingPermulationsFilename)){                             #This check allows it to function even if the start+numberOfPermulations is larger than the actual number of permulation files, or a file is missing.
             iteratingPermulationStart = Sys.time()

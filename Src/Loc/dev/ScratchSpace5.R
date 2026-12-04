@@ -88,6 +88,47 @@ if(!exists("args", envir = environment(), inherits = FALSE)){
 #-------------------------------
 
 
+
+#---------------------------------------------------------------------
+# --- phangorn --- 
+# --------------------------------------------------------------------
+
+fileNumber = as.numeric(cmdArgImport('i'))
+alignmentDirectory = cmdArgImport('a')
+outputDirectory = cmdArgImport('o')
+masterTree = cmdArgImport('t')
+bySingles = cmdArgImport('s')
+isDNA = cmdArgImport('d')
+filterFile = cmdArgImport('f')
+
+if(!dir.exists(outputDirectory)){                                      #Make output directory if it does not exist
+  dir.create(outputDirectory)
+}
+
+if(isDNA){
+  typeVal = "DNA"
+  modelVal = "GTR"
+}else{
+  typeVal = "AA"
+  modelVal = "LG"
+}
+
+if(!is.na(filterFile)){}
+
+
+
+
+
+alignFile = read_fasta("../MiscAnalysis/Data/ENST00000676457.KIF5A.filt.fa")
+
+alignFile
+
+alignmentFolder = "Results"
+
+
+file1 = read.FASTA(paste0("Results/",fileList[1]))
+file1 = read_fasta(paste0("Results/",fileList[1]))
+
 #---------------------------------------------------------------------
 # --- working on wynn gene file  --- 
 # --------------------------------------------------------------------

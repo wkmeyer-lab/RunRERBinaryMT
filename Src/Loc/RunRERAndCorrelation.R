@@ -28,12 +28,6 @@ loadLibraries() # Note that this library load includes cluster run detection.
 if(!exists("args", envir = environment(), inherits = FALSE)){
   #This is a space where you can manually write in arguments for the script. 
   #The above if statement ensures these lines will not override any existing args if the script is run whole-sale. 
-  
-  args = c('r=ComplexDietHighSugarAllSpeciesTest', 'f=T', 'm=data/zoonomiaAllMammalsTrees.rds', 
-           'a=g', 'l=10'
-           
-  )
-  
 }
 #-------------------------------
 
@@ -88,7 +82,9 @@ if(file_ext(mainTreesLocation) == "rds"){
   if(!exists("mainTrees")){mainTrees = readTrees(mainTreesLocation)} 
 }
 
+
 #Phenotype tree
+waitForInputFiles(phenotypeTreeLocation)
 if(file_ext(phenotypeTreeLocation) == "rds"){                                   #if the tree is an RDS file
   phenotypeTree = readRDS(phenotypeTreeLocation)                                #Read as RDS
 }else{                                                                          #Otherwise

@@ -8,7 +8,7 @@ This package will perform easy, nimble, repeatable analyses of phenotype using R
 This package also allows for the generation of alternative subsampling of a phenotype tree, and permulation correction of phenotypes. These functions require a supercomupting cluster and slightly more involved operation to be run.
 
 
-## FUNDAMENTAL PHILOSOPHY
+## What is this package?
 
 The driving principle of this package is that no new code should need to be written to run an RERConverge analysis. 
 As such, this package is controlled using ARGS, or specific inputs provided to pre-written scripts, that allow you to modify settings and reuse them in new analyses. 
@@ -244,4 +244,4 @@ For more information on all of the functions, settings, and ARGs available in th
 
 ## Generating a MainTrees file
 
-Work in progress. Updates to arive soon!
+Work in progress. Updates to arrive soon!

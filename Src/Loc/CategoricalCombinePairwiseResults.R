@@ -83,7 +83,9 @@ if(!usePermulations){
   overallCorrelationFilename = paste(outputFolderName, filePrefix, "PermulationCorrelationFile.rds", sep= "") #make a name for the pairwise comparisons based on prefix
 }
 
+waitForInputFiles(pairwiseCorrelationFileName)
 correlationResults = readRDS(pairwiseCorrelationFileName)
+waitForInputFiles(overallCorrelationFilename)
 overallResults = readRDS(overallCorrelationFilename)
 overall = list(overallResults)
 names(overall)[[1]] = "Overall"
@@ -164,6 +166,7 @@ if(usingGo){
       correlationPrefix = paste(substr(strsplit(currentSet, split = "-")[[1]],1,1), collapse = '')
       
       goFilename = paste0(outputFolderName, currentSet, "/", filePrefix, currentSet,"Enrichment-", geneSet, ".rds")
+      waitForInputFiles(goFilename)
       tryCatch({
         currentGoData = readRDS(goFilename)[[1]]
 

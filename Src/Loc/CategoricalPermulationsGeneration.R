@@ -76,6 +76,7 @@ if(file_ext(mainTreesLocation) == "rds"){                                       
 
 #Phenotype Vector 
 phenotypeVectorFilename = paste(outputFolderName, filePrefix, "CategoricalPhenotypeVector.rds",sep="") #make a filename based on the prefix
+waitForInputFiles(phenotypeVectorFilename)
 phenotypeVector = readRDS(phenotypeVectorFilename)                              #Load the phenotype vector 
 
 #RERs 

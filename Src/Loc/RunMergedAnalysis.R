@@ -117,6 +117,11 @@ if(runMerge){ # This is a check that allows the script to report when it is doin
   combinedCategoricalCorrelationFilenameValue = paste(outputFolderName, filePrefix, "MergedCombinedCategoricalCorrelationFile", sep= "") # make this file for later functions that want it in combo
   correlationsOverallFilenameValue = paste(outputSubdirectory, filePrefix, "MergedOverallCorrelationFile.rds", sep= "")
   
+  #Because the RERFile itself is the same for both the merged and main phenotype (the RERs are phenotype-agnostic, correlations are phenotype dependant)
+  #wait for the RERFile from the main correlation to exist before continuing, to avoid any weird race conditions if both scripts launch simultaneously. 
+  RERFileName = paste(outputFolderName, filePrefix, "RERFile.rds", sep= "") 
+  waitForInputFiles(RERFileName)
+  
   #Run RER and Correlation script while block arg import from primary args. 
   alreadyBlockingArgImports = exists("NoArgUpdate")
   if(!alreadyBlockingArgImports){NoArgUpdate = "Exists"}
@@ -137,6 +142,7 @@ if(runMerge){ # This is a check that allows the script to report when it is doin
   
   #Add them to the combined correlation file 
   mainPairwiseCorrelationFileName = paste(outputFolderName, filePrefix, "PairwiseCorrelationFile", sep= "") #make a name for the pairwise comparisons based on prefix
+  waitForInputFiles(mainPairwiseCorrelationFileName)
   mainPairwiseCategorical = readRDS(paste0(mainPairwiseCorrelationFileName, ".rds"))
   mergedPairwiseCategorical = readRDS(paste0(pairwiseCorrelationFileNameValue, ".rds"))
   

@@ -66,22 +66,27 @@ if(file_ext(mainTreesLocation) == "rds"){                                       
 
 #Phenotype Vector 
 phenotypeVectorFilename = paste(outputFolderName, filePrefix, "CategoricalPhenotypeVector.rds",sep="") #make a filename based on the prefix
+waitForInputFiles(phenotypeVectorFilename)
 phenotypeVector = readRDS(phenotypeVectorFilename)                              #Load the phenotype vector 
 
 #RERs 
 RERFileName = paste(outputFolderName, filePrefix, "RERFile.rds", sep= "")       #Set a filename for the RERs based on the prefix
+waitForInputFiles(RERFileName)
 RERObject = readRDS(RERFileName)                                                #Load the RERs 
 
 #Paths
 pathsFilename = paste(outputFolderName, filePrefix, "CategoricalPathsFile.rds", sep= "") #make a filename based on the prefix
+waitForInputFiles(pathsFilename)
 pathsObject = readRDS(pathsFilename)                                            #Load the paths
 
 #Correlations
 correlationFileName = paste(outputFolderName, filePrefix, "CombinedCategoricalCorrelationFile.rds", sep= "") #Make a correlation filename based on the prefix
+waitForInputFiles(correlationFileName)
 correlationsObject = readRDS(correlationFileName) 
 
 #Permulations Trees
 permulationsDataFileName = paste(outputFolderName, filePrefix, "PermulationsData", targetFileInstance, ".rds", sep= "")
+waitForInputFiles(permulationsDataFileName)
 permulationsData = readRDS(permulationsDataFileName)
 
 

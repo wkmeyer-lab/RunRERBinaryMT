@@ -93,6 +93,7 @@ if(usingGo){
     if(useCorrelationOverride){                                                     #if a correlation override was specified, replace it with that
       correlationFileLocation = paste(outputFolderName, correlationOverride, sep="")                                      
     }
+    waitForInputFiles(correlationFileLocation)
     correlationData = readRDS(correlationFileLocation)                              #Import the correlation data (non-permulated)
     
     if(usePermulations){                                                            #If permualtions are being used   

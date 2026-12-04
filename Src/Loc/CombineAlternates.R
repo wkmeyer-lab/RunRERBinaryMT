@@ -75,10 +75,15 @@ alternateSets = readRDS(paste0(primaryOutputFolderName, primaryFilePrefix, "Alte
 #---
 #Determine the number of alternates 
 #---
-PairwiseCorrelationsFilenames = list.files(paste0(primaryOutputFolderName, "Alternates/"), pattern = "PairwiseCorrelationFile.rds")
-if(any(grepl("Merged", PairwiseCorrelationsFilenames))){
-  PairwiseCorrelationsFilenames = PairwiseCorrelationsFilenames[-grep("Merged", PairwiseCorrelationsFilenames)]
-}
+alternateFilterFilenames = list.files(paste0(primaryOutputFolderName, "Alternates/"), pattern = "SpeciesFilter.rds")
+
+PairwiseCorrelationsFilenames = gsub("SpeciesFilter.rds", "PairwiseCorrelationFile.rds", alternateFilterFilenames)
+waitForInputFiles(PairwiseCorrelationsFilenames) #This causes the script to wait for all of the alternates to complete
+
+#PairwiseCorrelationsFilenames = list.files(paste0(primaryOutputFolderName, "Alternates/"), pattern = "PairwiseCorrelationFile.rds")
+#if(any(grepl("Merged", PairwiseCorrelationsFilenames))){
+#  PairwiseCorrelationsFilenames = PairwiseCorrelationsFilenames[-grep("Merged", PairwiseCorrelationsFilenames)]
+#}
 numAlternates = length(PairwiseCorrelationsFilenames)
 
 #---
