@@ -304,7 +304,63 @@ permulationArgs = c(
 )
 }
 
+# ---- Make Maintrees ARGUMENTS ----
+#These are arguments which are used to control permulations. 
+#Permulations are time-impractical without parrallelization on a cluster, which requires job scheduling. 
+#As such, it is STRONGLY ADVISED that you do not use a control file for permulation scripts. They are included here for testing and completeness.
+#Any arguments with a value of NA act as though the arugment was not provided; the default behavior is used. 
+#In order for these arguments to be proccessed by this control file, the boolean on the next line must be set to TRUE
+useControlFileMainTreesArgs = FALSE
 
+#mainTreesArgs
+{ # This bracket allows this code to be collapsed in Rstudio; it serves no code purpose. 
+  mainTreesArgs = c(
+    #Input your path to guide tree two lines below
+    'ag=    
+    NA
+  ',
+  #
+  #Input your path to alignment files two lines below
+  'af=    
+    NA
+  ',
+  #
+  #Input your data type two lines below
+  'ad=    
+    NA
+  ',
+  #
+  #Input your substitution model two lines below
+  'am=    
+    NA
+  ',
+  #
+  #Input your MainTrees Output File location two lines below
+  'ao=    
+    NA
+  ',
+  #
+  #Input your alignment filter file two lines below
+  'al=    
+    NA
+  ',
+  #
+  #Input your files to process two lines below
+  'ai=    
+    NA
+  ',
+  #
+  #Input your add masterTree to maintrees two lines below
+  'at=    
+    F
+  ',
+  #
+  #Input your run with extant trees two lines below
+  'av=    
+    NA
+  '
+  )
+}
 
 
 # ---------------------------------------------
@@ -345,6 +401,12 @@ if(useControlFilePermulationArgs){
   permulationArgs = argPolishing(permulationArgs)
 
   controlFileArgs = append(controlFileArgs, permulationArgs)
+}
+
+if(useControlFileMainTreesArgs){
+  mainTreesArgs = argPolishing(mainTreesArgs)
+  
+  controlFileArgs = append(controlFileArgs, mainTreesArgs)
 }
 
 #Remove any duplicated args 

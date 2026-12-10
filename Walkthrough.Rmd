@@ -106,18 +106,18 @@ The MainTrees object is what is used to provide the genetic data in the analysis
 
 The MainTrees file has two primary components. First, the gene trees, which are phylogenetic trees based on the alignment of an individual gene. As they are based on an individual gene's alignment, they include only the species from that particular alignment, and may not include all species in the analysis. Each of these gene trees reflect the evolution of a single gene. Second, the master tree, is a phylogenetic tree based on the average of all gene trees which include all of the species in the dataset. This master tree represents the evolutionary relationship between all of the species in the dataset, and is used to represent the dataset as a whole.  
 
-An example of a MainTrees file is included with RERConverge, and I have included a .rds version of the file for fast load times and use in this walkthrough. It can be found at:`Data/toyTrees.rds` If you wish to view the contents of this file, use the readRDS function. `toyTrees = readRDS("Data/toyTrees.rds")`. To find the names as they appear on the trees, that information is stored in the object's mastertrees' tip values. If you used the above code, this can be printed with `toyTrees$masterTree$tip.label`. 
+An example of a MainTrees file is included with RERConverge, and I have included a .rds version of the file for fast load times and use in this walkthrough. It can be found at:`Data/toyTrees.rds` If you wish to view the contents of this file, use the readRDS function. `toyTrees = readRDS("Data/Demo/toyTrees.rds")`. To find the names as they appear on the trees, that information is stored in the object's mastertrees' tip values. If you used the above code, this can be printed with `toyTrees$masterTree$tip.label`. 
   
 #### Phenotype Data
 This pipeline can handle phenotype data from a .csv file with any column names, so long as the spreadsheet includes: 1) The phenotype data 2) The species name as it appears in the gene trees and 3) The species' scientific name. The scripts have a few column names which they will check by default for that information, but if it is not one of those presets, you will need to supply the names of the columns via ARG. 
 
-I have provided am example of phenotype data, which can be found at *examplePhenotypeData.csv* in the *Data* folder. `Data/examplePhenotypeData.csv`
+I have provided am example of phenotype data, which can be found at *examplePhenotypeData.csv* in the *Data* folder. `Data/Demo/examplePhenotypeData.csv`
 
 
 #### Geneset files 
 If performing gene set enrichment, .gmt files for the used gene sets need to be provided to the script. **If you are running strictly on genes, and not performing gene set enrichment, no files are required**. In this case, simply use the `g=gene` argument to set the pipeline to run only on genes, and not gene sets. Common gene sets for enrichment analyses include GO, KEGG, and Reactome. 
 
-I have provided two example gene set enrichment files, found at `exampleGeneSet1.gmt` and `exampleGeneSet2.gmt` in the Data folder. 
+I have provided two example gene set enrichment files, found at `Data/Demo/exampleGeneSet1.gmt` and `Data/Demo/exampleGeneSet2.gmt`. 
 
 
 
@@ -143,7 +143,7 @@ We will need to supply values for all of the arguments within the "required" sec
 Firstly, we have the file prefix. In this case, set it to "Demo". This can be done by typing Demo onto line 11 of the control file. Do this now, and you can check your work using the provided example. This could also be done using `r=Demo` if not using the control file. An example of both in-script and command line ARGs for the walkthrough will be provided at the end, but will otherwise not be mentioned again. 
 
 The next piece of required data is the location of the Trees file. The Trees file is an RERConverge mainTrees object, which contains gene trees, as well as a master tree. This can be stored either as the input trees in a .txt file, or as a pre-processed .rds file. The scripts can process both, but a .rds file is recommended, as it loads far faster. 
-In this walkthrough, we will use the *toytrees.rds* version of the toy data included RERConverge I have included in the Data folder as our MainTrees. If you wish to generate a MainTrees file from a folder of alignments, see the later walkthrough section. 
+In this walkthrough, we will use the rds version of the toy data included RERConverge I have included at `Data/Demo/toytrees.rds` as our MainTrees. If you wish to generate a MainTrees file from a folder of alignments, see the later walkthrough section. 
 
 Go ahead and enter the location of the mainTrees file into the correct line in the control file now. 
  
@@ -156,7 +156,7 @@ Go ahead and enter the phenotype data file location, the phenotype column name, 
  
 The next set of arguments relates to the analysis we will be running. First, we need to specify if our phenotype is a binary, continuous (integer), or categorical (mulitple non-ordinal categories) phenotype. Based on the data in the example spreadsheet, select the correct style, and enter it into the control file. You can either use the full style name, or the abbreviation included in the ARGs' description. If you want to check your work, look at the walkthrough control file. 
 
-Next, we need to set the genesets we will be using for enrichment. We want to perform an analysis on genes, in addition to genesets, so we need to include `gene` within this argument. We will also use the very small example gene sets found in `Data/exampleGeneSet1.gmt` and `Data/exampleGeneSet2.gmt`, though they will not produce many (or possibly any!) results due to the small size of our toy data. Note that if no results are reported for a gene set, it is not included in the output files -- this is a default RERConverge behavior this package has inherited. This pipeline is set up to be able to handle .gmt files that include genesets without results, and even .gmt files which produce no genesets with results, so it should be safe to include gene set files even if they are unlikely to produce any results. 
+Next, we need to set the genesets we will be using for enrichment. We want to perform an analysis on genes, in addition to genesets, so we need to include `gene` within this argument. We will also use the very small example gene sets found in `Data/Demo/exampleGeneSet1.gmt` and `Data/Demo/exampleGeneSet2.gmt`, though they will not produce many (or possibly any!) results due to the small size of our toy data. Note that if no results are reported for a gene set, it is not included in the output files -- this is a default RERConverge behavior this package has inherited. This pipeline is set up to be able to handle .gmt files that include genesets without results, and even .gmt files which produce no genesets with results, so it should be safe to include gene set files even if they are unlikely to produce any results. 
 
 Include all three gene set values as a vector in the control file. If you want to check your work, look at the walkthrough control file. 
  
@@ -175,9 +175,9 @@ Note that all of the outputs have both .csv and .rds versions. The csv files are
 
 The ARGs used in this section in other formats: 
 Within an R Script: 
-`args=c('r=Demo','m=Data/toyTrees.rds','a=g','td=Data/examplePhenotypeData.csv','tp=myPhenotype','tt=toytips','g=c("gene","Data/exampleGeneset1.gmt","Data/exampleGeneset2.gmt")')`
+`args=c('r=Demo','m=Data/Demo/toyTrees.rds','a=g','td=Data/examplePhenotypeData.csv','tp=myPhenotype','tt=toytips','g=c("gene","Data/Demo/exampleGeneset1.gmt","Data/Demo/exampleGeneset2.gmt")')`
 Through Command line: 
-`r=Demo m=Data/toyTrees.rds a=g td=Data/examplePhenotypeData.csv tp=myPhenotype tt=toytips g=c\(\"gene\"\,\"Data/exampleGeneset1.gmt\"\,\"Data/exampleGeneset2.gmt\"\)`
+`r=Demo m=Data/Demo/toyTrees.rds a=g td=Data/examplePhenotypeData.csv tp=myPhenotype tt=toytips g=c\(\"gene\"\,\"Data/Demo/exampleGeneset1.gmt\"\,\"Data/Demo/exampleGeneset2.gmt\"\)`
 
 ### RUNNING THIS PIPELINE -- Beyond the Basics
 
@@ -207,7 +207,7 @@ To practice using that, let's keep the file prefix the same, but change the forc
 With those changes made, make sure you have saved your changes, **clear your R environment**, and run ExecutePackage.R again. 
 The ARGs used in this section in other formats: 
 Within an R Script: 
-`args=c('r=Demo','m=Data/toyTrees.rds','a=g','td=Data/examplePhenotypeData.csv','tp=myPhenotype','tt=toytips','g=c("gene","Data/exampleGeneset1.gmt","Data/exampleGeneset2.gmt")', 'e=c("SemiAquatic", "Aquatic")','t=WaterLiving'`
+`args=c('r=Demo','m=Data/Demo/toyTrees.rds','a=g','td=Data/examplePhenotypeData.csv','tp=myPhenotype','tt=toytips','g=c("gene","Data/Demo/exampleGeneset1.gmt","Data/Demo/exampleGeneset2.gmt")', 'e=c("SemiAquatic", "Aquatic")','t=WaterLiving'`
 Through Command line: 
 `r=Demo m=Data/toyTrees.rds a=g td=Data/examplePhenotypeData.csv tp=myPhenotype tt=toytips g=c\(\"gene\"\,\"Data/exampleGeneset1.gmt\"\,\"Data/exampleGeneset2.gmt\"\) e=c\(\"SemiAquatic\"\, \"Aquatic\"\) t=WaterLiving`
 
@@ -244,4 +244,45 @@ For more information on all of the functions, settings, and ARGs available in th
 
 ## Generating a MainTrees file
 
-Work in progress. Updates to arrive soon!
+To generate a MainTrees file, a separate set of two scripts are used, **MakePhangornParrallel.R** and **MergePhangornToMainTrees.R**, as well as a few new arguments. In addition, you should probably use a different prefix for MainTrees generation than for any of your analyses.
+
+#### What Data Do I Need?
+You require: 
+
+1) Guide Tree. This tree provides the topology for the gene trees, and also sets which species are used from the alignments. The tip names in this tree must match the species names in the alignments. 
+2) A folder of Alignment files (either amino acid or DNA) for the genes you wish to use. At least five of these alignments must contain all of the species in your guide tree. 
+#### ARGs for maintrees creation
+
+ARGs for maintrees creation can be supplied just like for the main analysis, either through a command line launch, as an R variable, or through the control file. **If you are using the control file, make sure to set the** `useControlFileMainTreesArgs` **boolean to TRUE!**. 
+
+The only strictly required ARG for MainTrees creation is the path to the guide tree, supplied via the `ag` ARG. For this walkthrough, I have supplied one at `Data/Demo/ExampleGuideTree.tree`. 
+
+The script, by default, looks for the alignment at `Data/yourFilePrefix`. If they exist somewhere else, you can direct the scripts to them by supplying the path via the `af` argument. For this walkthrough, the required alignments are present in the `Data/DemoAlignments` folder. If you use the `DemoAlignments` prefix for MainTrees creation, you will not need to use an `af` ARG. 
+
+There are additional optional arguments you can use, but are not required. You can also manually specify which type of alignment to use (`ad` ARG), which substitution model to use (`am` ARG), and where to write the final MainTrees file (`ao` ARG), but all of these are can be handled automatically by the script. Additioanlly, if you only want to use a subset of the alignments in the alignment folder for gene tree creation, you can create a file containing the names of files that you wish to use, and direct the script to that file using the `al` ARG.   
+
+For this walkthrough, the ARGs we will use are therefore `args=c('r=DemoAlignments', 'ag=Data/Demo/ExmapleGuideTree.tree')`.
+
+To run a non-parrallelized version of MainTrees creation, use those arguments, and run **MakePhangornParrallel.R** followed by **MergePhangornToMainTrees.R**. This will generate a MainTrees file at **Results/DemoAlignmentsMainTreesFromAlignments.rds**, as well as several intermediates in the `Results/DemoAlignments` folder. 
+
+
+#### Parrallelization
+
+Gene tree creation can take several minutes per gene, so for realistic datasets with several thousand genes, **parrallelization is strongly advised**.
+
+You can do this by running multiple copies of the script on a supercomputing cluster, with each copy creating a gene tree for a subset of the alignments in the alignments folder. The `ai` ARG sets which files the current instance of the script is will run on. Two common examples of parrallelization are to have a separate script instance for each gene file (eg.`ai=1`, `ai=2`, etc.) or having several instances responsible for roughly 20 genes (eg. `ai=c(1:20)`, `ai=c(21:40)`, etc.). 
+
+You can safely submit a **MergePhangornToMainTrees.R** job at the same time as the jobs which are generating the gene trees, as the script will wait for all of the genetrees in the folder (and filter file, if a filter file is used) to be generated before combining them. If you wish to disable this behavior to create a MainTrees object using whatever gene trees files are currently present when the script is run, use set the `av` ARG to `FALSE`. 
+
+With those scripts run, you will have created a MainTrees object! 
+
+
+#### Common Pitfall
+
+If your maintrees object is created, but has no branch lengths, that means that you do not have at least five alignments which include all of the species in your guide tree. To resolve this, you can: 
+
+1) Remove species in the guide tree, so that you have enough alignments with all species
+
+Potential non-supported alternatives:
+2) **NOT IDEAL; Use with Caution** If the scale of your guide tree and the gene trees are the same, you can disable `reestimateBranches = T` to `F` in the `readTrees` function within MergePhangornToMainTrees.R. 
+2) **NOT RECOMENDED; this can produce flawed MainTrees and thus biased results** Reduce the minTreesAll argument within the `readTrees` function within MergePhangornToMainTrees.R.
