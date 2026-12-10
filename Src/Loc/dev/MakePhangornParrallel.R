@@ -25,7 +25,7 @@ source("Src/Reu/stopWithReport.R")
 # - Optional -
 # h = <T>                                                                       This ARG causes the script to return its ARG list, instead of running the script. 
 # al = path/To/Filter/File.txt                                                  This is used to supply a file which limits the tree to only genes included in the filter filer
-# ai = geneFilesToProcess<integer | c(Vector, Of, Integers)                     This is used to specify which genes this instance of the estimate script should run on
+# ai = geneFilesToProcess <integer | c(Vector, Of, Integers)                    This is used to specify which genes this instance of the estimate script should run on
 # - Overrides - 
 # --- End arguments list ---
 #-------------------------------
@@ -51,7 +51,7 @@ if(!exists("NoArgUpdate")){ #This line allows other scripts to run this code wit
     #Defaults
     alignmentFolder = paste0("Data/", filePrefix)
     dataType = "Auto"
-    modelType = "Auto"
+    substitionModelType = "Auto"
     outputFileLocation = paste0("Results/", filePrefix, "MainTreesFromAlignments.rds")
     guideFileLocation = NULL
     filterFileLocation = NA
@@ -136,8 +136,8 @@ for(i in filesToProcess){
     # This will only occur once per script
     if(tolower(dataType) == "auto"){dataType = currentDataType}
     if(tolower(modelType) == "auto"){
-      if(dataType == "DNA"){modelType = "GTR"}
-      if(dataType == "AA"){modelType = "LG"}
+      if(dataType == "DNA"){substitionModelType = "GTR"}
+      if(dataType == "AA"){substitionModelType = "LG"}
     }
     
     # Check whether the datatype matches the supplied datatype
@@ -158,7 +158,7 @@ for(i in filesToProcess){
       treeObject = estimatePhangornTree(
         alnfile = currentFilename,
         treefile = guideFileLocation,
-        submodel = modelType,
+        submodel = substitionModelType,
         type = dataType,
         format = "fasta"
       )

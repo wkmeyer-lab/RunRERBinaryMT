@@ -19,12 +19,12 @@ source("Src/Reu/stopWithReport.R")
 # f = forceUpdate <T or F>                                                      This prefix is used to force the regeneration of the script's output, even if the files already exist. Not required, not always used.
 # af = filePath/ToAlignment/Folder                                              This is used to direct the script to the folder containing the alignments
 # ao = path/To/Output/Location                                                  This is used to supply the location of the final output MainTrees file
-# am = addMasterTree <T or F>                                                   This sets if the master tree should be included in the combined trees file 
+# at = addMasterTree <T or F>                                                   This sets if the master tree should be included in the combined trees file 
 
 # - Optional -
 # h = <T>                                                                       This ARG causes the script to return its ARG list, instead of running the script. 
 # al = path/To/Filter/File.txt                                                  This is used to supply a file which limits the tree to only genes included in the filter filer
-# ai = geneFilesToProcess<integer | c(Vector, Of, Integers)                     This is used to specify which genes this instance of the estimate script should run on
+# ai = geneFilesToProcess<integer | c(Vector, Of, Integers) >                   This is used to specify which genes this instance of the estimate script should run on
 # av = runWithExtantTrees <T or F>                                              This forces the script to run on however many trees are available, instead of waiting for all genetrees to be generated. 
 # - Overrides - 
 # --- End arguments list ---

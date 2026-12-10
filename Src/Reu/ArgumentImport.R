@@ -1069,7 +1069,7 @@ readArg(Index, OutputVariable, successCode, failureCode, onlyIfUsed = T)
 #Scripts: 
 #   [MakePhangornParrallel.R]
 Index = 'am'
-OutputVariable = "modelType"
+OutputVariable = "substitionModelType"
 successCode = NULL
 failureCode = NULL
 
@@ -1134,11 +1134,11 @@ readArg(Index, OutputVariable, successCode, failureCode, onlyIfUsed = T)
 # --- 
 #Argument: addMasterTree
 #Description: 
-#   [am = addMasterTree <T or F> ]
+#   [at = addMasterTree <T or F> ]
 #   [This sets if the master tree should be included in the combined trees file ]
 #Scripts: 
 #   [MergePhangornToMainTrees.R]
-Index = 'am'
+Index = 'at'
 OutputVariable = "addMasterTree"
 successCode = NULL
 failureCode = NULL
